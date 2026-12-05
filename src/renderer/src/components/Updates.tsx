@@ -191,7 +191,7 @@ export function UpdatePanel() {
       </Field>
       {prefs.mode !== 'manual' && (
         <Field label={t('Fréquence de vérification')}>
-          <select className="input" value={prefs.intervalHours} onChange={(e) => void setPrefs({ intervalHours: Number(e.target.value) })}>
+          <select className="select" value={prefs.intervalHours} onChange={(e) => void setPrefs({ intervalHours: Number(e.target.value) })}>
             {[1, 3, 6, 12, 24, 72, 168].map((h) => (
               <option key={h} value={h}>
                 {h < 24 ? t('Toutes les {n} h', { n: h }) : h === 24 ? t('Une fois par jour') : h === 168 ? t('Une fois par semaine') : t('Tous les {n} jours', { n: h / 24 })}
