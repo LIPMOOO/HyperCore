@@ -1,0 +1,486 @@
+.music-page {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.music-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 12px;
+  border-right: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.12);
+  overflow: auto;
+}
+
+.music-nav-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  padding: 0 10px 10px;
+}
+
+.music-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur),
+    color var(--dur);
+}
+
+.music-nav-item:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.music-nav-item.active {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--text);
+}
+
+.music-nav-item.active svg {
+  color: var(--accent);
+}
+
+.music-main {
+  overflow: auto;
+  padding: 22px 26px 30px;
+  min-width: 0;
+}
+
+.upper {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+/* ---------------- Lecture en cours ---------------- */
+
+.now-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: center;
+  background:
+    radial-gradient(600px 260px at 0% 0%, rgba(var(--accent-rgb), 0.18), transparent 70%),
+    var(--panel);
+}
+
+.now-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+.now-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 4px 0;
+}
+
+.now-viz {
+  position: relative;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.18);
+  padding: 12px 12px 0;
+  overflow: hidden;
+}
+
+.now-viz-tools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity var(--dur);
+}
+
+.now-viz:hover .now-viz-tools {
+  opacity: 1;
+}
+
+.music-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* ---------------- Titres ---------------- */
+
+.track-table td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.track-table tbody tr {
+  cursor: default;
+}
+
+.track-table tbody tr:hover {
+  background: var(--hover);
+}
+
+.track-table tr.current .track-title {
+  color: var(--accent);
+}
+
+.track-num {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.track-num .p {
+  display: none;
+  color: var(--text);
+}
+
+tr:hover .track-num .n {
+  display: none;
+}
+
+tr:hover .track-num .p {
+  display: grid;
+}
+
+.track-actions {
+  opacity: 0;
+  transition: opacity var(--dur);
+}
+
+tr:hover .track-actions {
+  opacity: 1;
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.eq i {
+  width: 3px;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+.eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    height: 3px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+.pop-menu {
+  position: absolute;
+  right: 8px;
+  top: 100%;
+  z-index: 20;
+  min-width: 200px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.pop-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: none;
+  border: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pop-menu button:hover {
+  background: var(--hover);
+}
+
+/* ---------------- Albums, artistes, playlists ---------------- */
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 18px;
+}
+
+.album-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur),
+    border-color var(--dur);
+}
+
+.album-card:hover {
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+
+.album-cover {
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.album-cover .cover {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.album-play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.45);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--dur),
+    transform var(--dur);
+}
+
+.album-card:hover .album-play {
+  opacity: 1;
+  transform: none;
+}
+
+.album-title {
+  font-weight: 600;
+}
+
+.playlist-art {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #38bdf8);
+  margin-bottom: 6px;
+}
+
+.playlist-art.big {
+  width: 150px;
+  flex-shrink: 0;
+}
+
+.new-playlist .playlist-art {
+  background: var(--panel-2);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-dim);
+}
+
+.artist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.artist-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 10px;
+  border-radius: 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.artist-card:hover {
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+
+.artist-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.9), #a855f7);
+  margin-bottom: 6px;
+}
+
+.artist-avatar.big {
+  width: 120px;
+  height: 120px;
+  font-size: 44px;
+}
+
+/* ---------------- Radios ---------------- */
+
+.station-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 10px;
+}
+
+.station {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  transition: border-color var(--dur);
+}
+
+.station:hover {
+  border-color: var(--border-strong);
+}
+
+.station.current {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+/* ---------------- Ambiances ---------------- */
+
+.ambiance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.ambiance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(260px 120px at 100% 0%, color-mix(in srgb, var(--amb) 28%, transparent), transparent 70%),
+    var(--panel);
+}
+
+.ambiance-card .btn {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.ambiance-card.new {
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  border-style: dashed;
+  color: var(--text-dim);
+  cursor: pointer;
+  background: transparent;
+}
+
+.ambiance-card.new:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+/* ---------------- Visualiseur plein écran ---------------- */
+
+.viz-full {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background:
+    radial-gradient(900px 500px at 50% 40%, rgba(var(--accent-rgb), 0.22), transparent 70%),
+    #05060b;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 60px;
+  animation: page-in 300ms var(--ease);
+}
+
+.viz-full-canvas {
+  width: 100%;
+}
+
+.viz-full-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 30px;
+  color: #fff;
+}
+
+.viz-full-close {
+  position: absolute !important;
+  top: 18px;
+  right: 18px;
+}
+
+@media (max-width: 1150px) {
+  .now-hero,
+  .music-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
