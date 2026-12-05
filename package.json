@@ -14,6 +14,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "dist:win": "electron-vite build && electron-builder --win --publish never",
+    "release:patch": "npm version patch -m \"Version %s\" && git push --follow-tags",
+    "release:minor": "npm version minor -m \"Version %s\" && git push --follow-tags",
     "dist:dir": "electron-vite build && electron-builder --dir --publish never",
     "postinstall": "electron-builder install-app-deps"
   },

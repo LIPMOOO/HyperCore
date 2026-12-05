@@ -24,6 +24,7 @@ import type {
   StoreKey,
   Tab,
   Track,
+  UpdatePrefs,
   UpdateState,
   VirtualDisk,
   VmAction,
@@ -143,6 +144,10 @@ export const api = {
   update: {
     state: () => call<UpdateState>('update:state'),
     check: () => call<UpdateState>('update:check'),
+    prefs: () => call<UpdatePrefs>('update:prefs'),
+    setPrefs: (patch: Partial<UpdatePrefs>) => call<UpdatePrefs>('update:setPrefs', patch),
+    skip: (version: string) => call<UpdatePrefs>('update:skip', version),
+    openSafetyDir: () => call<string>('update:openSafetyDir'),
     download: () => call<void>('update:download'),
     install: () => call<void>('update:install')
   },

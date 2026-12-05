@@ -28,10 +28,14 @@ nsis:
   shortcutName: HYPERCORE Studio
   installerLanguages: [fr_FR, en_US]
   language: '1036'
+  # Les données (profils, coffre, réglages) restent dans le dossier utilisateur, même à la désinstallation
+  deleteAppDataOnUninstall: false
 linux:
   target: [dir]
   icon: resources/icon.png
+# Les mises à jour sont récupérées depuis les releases GitHub du dépôt (latest.yml + installateur)
 publish:
   provider: github
-  owner: lipmooo
-  repo: hypercore
+  owner: LIPMOOO
+  repo: HyperCore
+  releaseType: release

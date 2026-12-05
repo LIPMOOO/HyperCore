@@ -28,6 +28,7 @@ import { useT } from '../lib/i18n'
 import { MODULES, moduleById } from '../lib/modules'
 import { cx, timeAgo } from '../lib/util'
 import { useActiveWorkspace, useSession } from '../stores/session'
+import { UpdateDialog, UpdateIndicator } from './Updates'
 import { useVms } from '../stores/vms'
 import { Button, Field, IconButton, LevelIcon, Modal, Spinner } from './ui'
 import { PlayerBar } from '../modules/music/PlayerBar'
@@ -80,6 +81,7 @@ function TitleBar() {
       </div>
       <div className="spacer" />
       <div className="tb-actions">
+        <UpdateIndicator />
         <IconButton
           title={t('Notifications')}
           size="sm"
@@ -473,6 +475,7 @@ export function Shell() {
       <NotificationDrawer />
       <Toasts />
       <Dialogs />
+      <UpdateDialog />
     </div>
   )
 }

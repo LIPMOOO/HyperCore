@@ -1,9 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain, Notification, protocol, shell, type IpcMainInvokeEvent } from 'electron'
 import { createReadStream, promises as fs } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { mergeSettings } from '@shared/defaults'
-import type { IpcResult, NetDevice, NetLink, ServerEntry, Settings, Tab } from '@shared/types'
+import type { IpcResult, NetDevice, NetLink, ServerEntry, Settings, Tab, UpdatePrefs } from '@shared/types'
 import { AcademyService } from './services/academy'
 import { BackupService } from './services/backup'
 import { HypervisorManager } from './services/hypervisors'
@@ -14,7 +14,8 @@ import { AppError, ProfileService } from './services/profiles'
 import { ServerService } from './services/servers'
 import { SshService } from './services/ssh'
 import { hostMetrics } from './services/system'
-import { Updater } from './services/updater'
+import { runMigrations, snapshotData } from './services/migrations'
+import { Updater, updatePrefsFile } from './services/updater'
 
 /* ------------------------------------------------------------------ */
 /* Initialisation                                                      */
@@ -47,7 +48,13 @@ const servers = new ServerService(profiles, ssh)
 const music = new MusicService(profiles)
 const academy = new AcademyService(contentDir, profiles)
 const backups = new BackupService(profiles)
-const updater = new Updater((s) => broadcast('update:state', s))
+/** Copies de sécurité automatiques (avant mise à jour ou migration), hors du dossier de données. */
+const safetyDir = join(dirname(dataDir), 'update-backups')
+const updater = new Updater(updatePrefsFile(dataDir), {
+  state: (s) => broadcast('update:state', s),
+  notify: (level, title, message) => notify(level, title, message, 'update'),
+  snapshot: (version) => snapshotData(dataDir, safetyDir, `avant-v${version}`)
+})
 let settings: Settings = mergeSettings(undefined)
 
 function notify(level: 'info' | 'success' | 'warning' | 'error', title: string, message: string, source: string): void {
@@ -250,7 +257,11 @@ function registerIpc(): void {
   handle('backup:list', () => backups.list(settings.backup.destination))
   handle('backup:restore', (name: string) => backups.restore(settings.backup.destination, name))
   handle('update:state', () => updater.current(), { public: true })
-  handle('update:check', () => updater.check(), { public: true })
+  handle('update:check', () => updater.check(true), { public: true })
+  handle('update:prefs', () => updater.getPrefs(), { public: true })
+  handle('update:setPrefs', (patch: Partial<UpdatePrefs>) => updater.setPrefs(patch), { public: true })
+  handle('update:skip', (version: string) => updater.skip(String(version)), { public: true })
+  handle('update:openSafetyDir', () => shell.openPath(safetyDir), { public: true })
   handle('update:download', () => updater.download(), { public: true })
   handle('update:install', () => updater.install(), { public: true })
 
@@ -398,8 +409,15 @@ app.on('second-instance', () => {
   }
 })
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   app.setAppUserModelId('com.hypercore.studio')
+  try {
+    const m = await runMigrations(dataDir, app.getVersion(), (reason) => snapshotData(dataDir, safetyDir, reason))
+    if (m.newerData) console.warn(`Données au format v${m.from}, plus récent que cette version de l'application : elles sont laissées intactes.`)
+  } catch (e) {
+    console.error('Migration des données impossible', e)
+  }
+  void updater.init()
   registerIpc()
   registerMediaProtocol()
   createWindow()

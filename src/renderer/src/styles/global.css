@@ -1630,3 +1630,57 @@ a {
 .vm-hero {
   background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.12), transparent 60%), var(--panel);
 }
+
+/* ---------------- Mises à jour ---------------- */
+.update-ind {
+  position: relative;
+  display: grid;
+  color: var(--accent);
+}
+.update-ind.ready {
+  color: var(--success);
+}
+.update-ind::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.update-ind .spinner {
+  width: 14px;
+  height: 14px;
+}
+.update-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.update-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+}
+.update-ver {
+  font-size: 20px;
+  font-weight: 650;
+}
+.update-new {
+  color: var(--accent);
+}
+.update-notes-text {
+  margin-top: 6px;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--panel-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border);
+}

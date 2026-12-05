@@ -598,11 +598,30 @@ export interface BackupInfo {
   sizeBytes: number
 }
 
+export type UpdateMode = 'auto' | 'notify' | 'manual'
+
+/** Préférences de mise à jour (communes à tous les profils de l'installation). */
+export interface UpdatePrefs {
+  /** auto : téléchargement en arrière-plan puis installation à la fermeture · notify : signale seulement · manual : rien sans action */
+  mode: UpdateMode
+  intervalHours: number
+  /** Version ignorée volontairement (plus signalée tant qu'une plus récente n'existe pas). */
+  skipVersion?: string
+}
+
 export interface UpdateState {
-  status: 'idle' | 'checking' | 'available' | 'none' | 'downloading' | 'ready' | 'error'
+  status: 'idle' | 'checking' | 'available' | 'none' | 'downloading' | 'ready' | 'error' | 'unsupported'
+  currentVersion: string
   version?: string
+  releaseNotes?: string
+  releaseDate?: string
   progress?: number
+  /** Octets/s pendant le téléchargement. */
+  speed?: number
   error?: string
+  lastCheckAt?: number
+  /** Copie de sécurité des données réalisée avant installation. */
+  snapshot?: string
 }
 
 export interface AppInfo {
