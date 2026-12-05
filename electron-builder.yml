@@ -1,0 +1,37 @@
+appId: com.hypercore.studio
+productName: HYPERCORE Studio
+copyright: HYPERCORE
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - resources/**
+extraResources:
+  - from: content/academy
+    to: content/academy
+asarUnpack:
+  - resources/**
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.png
+  artifactName: HYPERCORE-Studio-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: HYPERCORE Studio
+  installerLanguages: [fr_FR, en_US]
+  language: '1036'
+linux:
+  target: [dir]
+  icon: resources/icon.png
+publish:
+  provider: github
+  owner: lipmooo
+  repo: hypercore
