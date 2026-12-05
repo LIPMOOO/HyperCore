@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d14"/>
+      <stop offset="1" stop-color="#11142a"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.82" cy="0.05" r="0.6">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.05" cy="1.05" r="0.55">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="0.55" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9c2ff"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#ffffff" fill-opacity="0.06"/>
+    </pattern>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#7c5cff" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="360" rx="28" fill="url(#bg)"/>
+  <rect width="1280" height="360" rx="28" fill="url(#grid)"/>
+  <rect width="1280" height="360" rx="28" fill="url(#glow1)"/>
+  <rect width="1280" height="360" rx="28" fill="url(#glow2)"/>
+  <rect x="0.5" y="0.5" width="1279" height="359" rx="27.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <g transform="translate(120 112)" filter="url(#shadow)">
+    <rect width="136" height="136" rx="36" fill="url(#logo)"/>
+    <rect x="1" y="1" width="134" height="134" rx="35" fill="none" stroke="#ffffff" stroke-opacity="0.25"/>
+    <path d="M68 36 L100 68 L68 100 L36 68 Z" fill="#0b0d14"/>
+  </g>
+
+  <g font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif">
+    <text x="300" y="168" font-size="64" font-weight="800" letter-spacing="10" fill="url(#title)">HYPERCORE</text>
+    <text x="304" y="210" font-size="22" font-weight="600" letter-spacing="8" fill="#a99bff">STUDIO</text>
+    <text x="304" y="256" font-size="21" fill="#a2a7bd">Votre centre de gestion informatique personnel, local et sécurisé.</text>
+  </g>
+
+  <g font-family="'Segoe UI', Inter, Arial, sans-serif" font-size="15" font-weight="600">
+    <g transform="translate(1036 96)">
+      <rect width="196" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+      <circle cx="20" cy="18" r="5" fill="#2fd38c"/>
+      <text x="34" y="23" fill="#e8eaf3">Virtualisation</text>
+    </g>
+    <g transform="translate(1036 144)">
+      <rect width="196" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+      <circle cx="20" cy="18" r="5" fill="#38bdf8"/>
+      <text x="34" y="23" fill="#e8eaf3">SSH · RDP</text>
+    </g>
+    <g transform="translate(1036 192)">
+      <rect width="196" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+      <circle cx="20" cy="18" r="5" fill="#f59e0b"/>
+      <text x="34" y="23" fill="#e8eaf3">Réseau</text>
+    </g>
+    <g transform="translate(1036 240)">
+      <rect width="196" height="36" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+      <circle cx="20" cy="18" r="5" fill="#ec4899"/>
+      <text x="34" y="23" fill="#e8eaf3">Musique · Academy</text>
+    </g>
+  </g>
+</svg>
