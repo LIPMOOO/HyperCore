@@ -29,16 +29,16 @@ export function demoNetwork(): { devices: NetDevice[]; links: NetLink[] } {
     demo: true
   })
   const devices = [
-    d('demo-wan', 'Internet', '1.1.1.1', 'cloud', 380, 0),
-    d('demo-fw', 'Pare-feu', '192.168.1.1', 'firewall', 380, 120),
-    d('demo-sw', 'Switch cœur', '192.168.1.2', 'switch', 380, 240),
-    d('demo-ap', 'Borne Wi-Fi', '192.168.1.3', 'ap', 120, 360),
-    d('demo-nas', 'NAS', '192.168.1.10', 'nas', 300, 360),
-    d('demo-hv', 'Hyperviseur', '192.168.1.20', 'server', 480, 360),
-    d('demo-prn', 'Imprimante', '192.168.1.50', 'printer', 660, 360),
-    d('demo-pc', 'Poste admin', '192.168.1.100', 'pc', 120, 480),
-    d('demo-dc', 'DC01 (VM)', '192.168.56.10', 'vm', 420, 480),
-    d('demo-web', 'SRV-WEB (VM)', '192.168.56.20', 'vm', 560, 480)
+    d('demo-wan', 'Internet', '1.1.1.1', 'cloud', 400, 0),
+    d('demo-fw', 'Pare-feu', '192.168.1.1', 'firewall', 400, 170),
+    d('demo-sw', 'Switch cœur', '192.168.1.2', 'switch', 400, 340),
+    d('demo-ap', 'Borne Wi-Fi', '192.168.1.3', 'ap', 40, 520),
+    d('demo-nas', 'NAS', '192.168.1.10', 'nas', 280, 520),
+    d('demo-hv', 'Hyperviseur', '192.168.1.20', 'server', 520, 520),
+    d('demo-prn', 'Imprimante', '192.168.1.50', 'printer', 760, 520),
+    d('demo-pc', 'Poste admin', '192.168.1.100', 'pc', 40, 700),
+    d('demo-dc', 'DC01 (VM)', '192.168.56.10', 'vm', 420, 700),
+    d('demo-web', 'SRV-WEB (VM)', '192.168.56.20', 'vm', 620, 700)
   ]
   const l = (a: string, b: string, label?: string): NetLink => ({ id: `${a}-${b}`, source: a, target: b, label })
   const links = [

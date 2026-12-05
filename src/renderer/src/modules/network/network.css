@@ -1,0 +1,212 @@
+.net-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.net-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 26px 14px;
+  flex-wrap: wrap;
+}
+
+.net-head h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.net-head .sub {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.net-head .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.net-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+.net-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 0 26px 26px;
+}
+
+.net-map .react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--border-strong);
+  --xy-controls-button-background-color: var(--panel-solid);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-button-color: var(--text-dim);
+  --xy-minimap-background-color: var(--panel-solid);
+}
+
+.net-map .react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.net-map .react-flow__minimap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.net-map .react-flow__edge-text {
+  fill: var(--text-dim);
+  font-size: 11px;
+}
+
+.net-map .react-flow__edge-textbg {
+  fill: var(--panel-solid);
+}
+
+.edge-up .react-flow__edge-path {
+  stroke: rgba(var(--accent-rgb), 0.65);
+}
+
+.edge-down .react-flow__edge-path {
+  stroke: var(--danger);
+  stroke-dasharray: 6 5;
+}
+
+.net-node {
+  width: 156px;
+  padding: 12px 10px 10px;
+  border-radius: 16px;
+  background: var(--panel-solid);
+  border: 1px solid var(--border-strong);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition:
+    border-color var(--dur),
+    box-shadow var(--dur);
+  position: relative;
+}
+
+.net-node.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.net-node.down {
+  border-color: rgba(255, 92, 114, 0.7);
+  animation: pulse-down 2s ease-in-out infinite;
+}
+
+@keyframes pulse-down {
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 92, 114, 0.12);
+  }
+}
+
+.net-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  margin: 0 auto 8px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  position: relative;
+}
+
+.net-node.down .net-ico {
+  background: rgba(255, 92, 114, 0.12);
+  color: var(--danger);
+}
+
+.net-ico .dot {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  border: 2px solid var(--panel-solid);
+  width: 12px;
+  height: 12px;
+}
+
+.net-name {
+  font-weight: 600;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.net-host {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.net-node .tag-demo {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  font-size: 8px;
+}
+
+.net-node .react-flow__handle {
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border: 2px solid var(--panel-solid);
+  opacity: 0;
+  transition: opacity var(--dur);
+}
+
+.net-node:hover .react-flow__handle,
+.net-node.selected .react-flow__handle {
+  opacity: 1;
+}
+
+.net-inspector {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 280px;
+  z-index: 5;
+  background: var(--panel-solid);
+}
+
+.net-hint {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  pointer-events: none;
+}
+
+.tool-out {
+  margin: 0;
+  min-height: 220px;
+  max-height: 460px;
+  overflow: auto;
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 80%, black);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}

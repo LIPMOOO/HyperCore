@@ -172,7 +172,10 @@ export class ProfileService extends EventEmitter {
   async get<T>(key: string, fallback: T): Promise<T> {
     const s = this.requireSession()
     if (this.cache.has(key)) return this.cache.get(key) as T
-    const value = await readJson<T>(join(s.dir, `${key}.json`), fallback)
+    const MISSING = Symbol('missing')
+    const value = await readJson<T | typeof MISSING>(join(s.dir, `${key}.json`), MISSING)
+    // La valeur par défaut d'un appelant n'est pas mise en cache : un autre appelant peut en attendre une différente.
+    if (value === MISSING) return fallback
     this.cache.set(key, value)
     return value
   }

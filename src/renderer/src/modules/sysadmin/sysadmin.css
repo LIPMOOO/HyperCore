@@ -1,0 +1,86 @@
+.sa-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-detail {
+  padding: 22px 26px;
+  overflow: auto;
+  flex: 1;
+}
+
+.sess-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 10px 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sess-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px 7px 12px;
+  font-size: 12.5px;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  color: var(--text-dim);
+}
+
+.sess-tab:hover {
+  background: var(--hover);
+}
+
+.sess-tab.active {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.sess-tab .x {
+  border: none;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  display: grid;
+  padding: 2px;
+  border-radius: 5px;
+}
+
+.sess-tab .x:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.term-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 14px 14px;
+  gap: 8px;
+}
+
+.term-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.term {
+  flex: 1;
+  min-height: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #07090f;
+  padding: 8px;
+  overflow: hidden;
+}
+
+[data-theme='daylight'] .term {
+  background: #fbfcff;
+}
+
+.term .xterm {
+  height: 100%;
+}
