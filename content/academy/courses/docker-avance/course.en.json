@@ -1,0 +1,96 @@
+{
+  "id": "docker-avance",
+  "domain": "docker",
+  "level": "advanced",
+  "title": "Docker Compose and running in production",
+  "summary": "Describe a multi-container application with Compose, secure its images and monitor its services.",
+  "durationMin": 125,
+  "tags": [
+    "Compose",
+    "sécurité",
+    "secrets",
+    "proxy inverse",
+    "supervision",
+    "Kubernetes"
+  ],
+  "chapters": [
+    {
+      "id": "compose",
+      "title": "Docker Compose"
+    },
+    {
+      "id": "securite",
+      "title": "Securing images and containers"
+    },
+    {
+      "id": "production",
+      "title": "Operations and orchestration"
+    }
+  ],
+  "resources": [
+    {
+      "title": "Compose file reference",
+      "url": "https://docs.docker.com/reference/compose-file/"
+    },
+    {
+      "title": "Docker Engine security",
+      "url": "https://docs.docker.com/engine/security/"
+    },
+    {
+      "title": "CIS Docker Benchmark",
+      "url": "https://www.cisecurity.org/benchmark/docker"
+    },
+    {
+      "title": "Trivy: vulnerability scanner",
+      "url": "https://trivy.dev/"
+    }
+  ],
+  "lab": {
+    "title": "A web stack with Compose",
+    "objectives": [
+      "Write a compose.yaml file with two services",
+      "Start the stack and check service health",
+      "Scale the web service"
+    ],
+    "machines": [
+      {
+        "role": "docker",
+        "os": "linux",
+        "minMemoryMB": 1024,
+        "description": "The Docker VM, with the docker compose plugin."
+      }
+    ],
+    "steps": [
+      {
+        "title": "The compose.yaml file",
+        "instructions": "```bash\nmkdir -p ~/hc-stack && cd ~/hc-stack\ncat > compose.yaml <<'YAML'\nname: hcstack\nservices:\n  web:\n    image: nginx:alpine\n    expose: [\"80\"]\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://localhost\"]\n      interval: 10s\n  redis:\n    image: redis:7-alpine\n    volumes: [redis-data:/data]\nvolumes:\n  redis-data:\nYAML\ndocker compose config --quiet && echo OK\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "docker",
+          "command": "cd ~/hc-stack && sudo docker compose config --services",
+          "expect": "web[\\s\\S]*redis|redis[\\s\\S]*web"
+        }
+      },
+      {
+        "title": "Start the stack",
+        "instructions": "```bash\ndocker compose up -d\ndocker compose ps\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "docker",
+          "command": "cd ~/hc-stack && sudo docker compose ps --status running --services",
+          "expect": "web"
+        }
+      },
+      {
+        "title": "Three web instances",
+        "instructions": "```bash\ndocker compose up -d --scale web=3\ndocker compose ps web\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "docker",
+          "command": "cd ~/hc-stack && sudo docker compose ps -q web | wc -l",
+          "expect": "^\\s*3\\s*$"
+        }
+      }
+    ]
+  }
+}

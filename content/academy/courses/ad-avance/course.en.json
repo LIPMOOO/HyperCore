@@ -1,0 +1,97 @@
+{
+  "id": "ad-avance",
+  "domain": "windows-server-ad",
+  "level": "advanced",
+  "title": "DNS, DHCP, sites and Active Directory continuity",
+  "summary": "Infrastructure services, multi-site topology, replication, backup and recovery of a domain.",
+  "durationMin": 140,
+  "tags": [
+    "DNS",
+    "DHCP",
+    "sites",
+    "réplication",
+    "FSMO",
+    "sauvegarde",
+    "corbeille AD"
+  ],
+  "chapters": [
+    {
+      "id": "dns-dhcp",
+      "title": "AD-integrated DNS and DHCP"
+    },
+    {
+      "id": "sites-replication",
+      "title": "Sites and replication"
+    },
+    {
+      "id": "continuite",
+      "title": "Backup, restore and FSMO roles"
+    }
+  ],
+  "resources": [
+    {
+      "title": "DNS Server (Windows Server)",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/networking/dns/dns-top"
+    },
+    {
+      "title": "DHCP failover",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/networking/technologies/dhcp/dhcp-failover"
+    },
+    {
+      "title": "Active Directory Recycle Bin",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/get-started/adac/advanced-ad-ds-management-using-active-directory-administrative-center--level-200-"
+    },
+    {
+      "title": "repadmin",
+      "url": "https://learn.microsoft.com/fr-fr/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc770963(v=ws.11)"
+    }
+  ],
+  "lab": {
+    "title": "Domain infrastructure services",
+    "objectives": [
+      "Install and authorize a DHCP server in AD",
+      "Create a scope with its options",
+      "Enable the Active Directory Recycle Bin"
+    ],
+    "machines": [
+      {
+        "role": "dc",
+        "os": "windows-server",
+        "minMemoryMB": 2048,
+        "description": "The lab.local domain controller."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Install and authorize DHCP",
+        "instructions": "```powershell\nInstall-WindowsFeature DHCP -IncludeManagementTools\nAdd-DhcpServerInDC -DnsName (\"$env:COMPUTERNAME.\" + (Get-ADDomain).DNSRoot)\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-DhcpServerInDC).DnsName\"",
+          "expect": "(?i)\\."
+        }
+      },
+      {
+        "title": "Create the lab scope",
+        "instructions": "Adapt the addresses to your lab network:\n\n```powershell\nAdd-DhcpServerv4Scope -Name 'LAB' -StartRange 192.168.56.100 -EndRange 192.168.56.199 -SubnetMask 255.255.255.0 -LeaseDuration 8:00:00\nSet-DhcpServerv4OptionValue -ScopeId 192.168.56.0 -Router 192.168.56.1 -DnsServer 192.168.56.10 -DnsDomain lab.local\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-DhcpServerv4Scope).Name\"",
+          "expect": "LAB"
+        }
+      },
+      {
+        "title": "Enable the AD Recycle Bin",
+        "instructions": "This action is **irreversible**, but safe:\n\n```powershell\nEnable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target (Get-ADDomain).DNSRoot -Confirm:$false\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-ADOptionalFeature -Filter 'Name -like ''Recycle*''').EnabledScopes.Count\"",
+          "expect": "[1-9]"
+        }
+      }
+    ]
+  }
+}

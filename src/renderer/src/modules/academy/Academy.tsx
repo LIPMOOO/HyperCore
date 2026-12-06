@@ -20,7 +20,7 @@ import {
 import { isDue } from '@shared/academy'
 import type { CourseLevel, CourseMeta } from '@shared/types'
 import { api } from '../../lib/api'
-import { useT } from '../../lib/i18n'
+import { useLang, useT } from '../../lib/i18n'
 import type { ModuleProps } from '../../lib/modules'
 import { cx } from '../../lib/util'
 import { percent, useAcademy } from '../../stores/academy'
@@ -40,12 +40,14 @@ export default function Academy({ tab }: ModuleProps) {
   const t = useT()
   const updateTab = useSession((s) => s.updateTab)
   const { loaded, error, load, cards, notes } = useAcademy()
+  const lang = useLang()
   const params = tab.params ?? {}
   const view = (params.view as View) || 'home'
 
+  // Recharge le catalogue quand la langue change (cours traduits).
   useEffect(() => {
     void load()
-  }, [load])
+  }, [load, lang])
 
   const go: Go = (patch) => {
     const next: Record<string, string> = {}

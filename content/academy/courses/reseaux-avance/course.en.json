@@ -1,0 +1,97 @@
+{
+  "id": "reseaux-avance",
+  "domain": "networking",
+  "level": "advanced",
+  "title": "Network services, filtering and monitoring",
+  "summary": "DNS and DHCP on Linux, nftables firewall, WireGuard VPN and SNMP monitoring of an infrastructure.",
+  "durationMin": 135,
+  "tags": [
+    "DNS",
+    "DHCP",
+    "nftables",
+    "pare-feu",
+    "WireGuard",
+    "VPN",
+    "SNMP"
+  ],
+  "chapters": [
+    {
+      "id": "services",
+      "title": "Infrastructure services on Linux"
+    },
+    {
+      "id": "pare-feu",
+      "title": "Filtering with nftables"
+    },
+    {
+      "id": "vpn-supervision",
+      "title": "VPN and monitoring"
+    }
+  ],
+  "resources": [
+    {
+      "title": "nftables wiki",
+      "url": "https://wiki.nftables.org/"
+    },
+    {
+      "title": "WireGuard quick start",
+      "url": "https://www.wireguard.com/quickstart/"
+    },
+    {
+      "title": "dnsmasq",
+      "url": "https://thekelleys.org.uk/dnsmasq/doc.html"
+    },
+    {
+      "title": "Net-SNMP",
+      "url": "http://www.net-snmp.org/docs/"
+    }
+  ],
+  "lab": {
+    "title": "An nftables firewall for a server",
+    "objectives": [
+      "Create a table and an input chain with a default policy",
+      "Allow SSH and ping, and accept established connections",
+      "Check the ruleset"
+    ],
+    "machines": [
+      {
+        "role": "serveur",
+        "os": "linux",
+        "minMemoryMB": 512,
+        "description": "A Linux VM with nftables and passwordless sudo. Keep the hypervisor console open in case a rule goes wrong."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Table and chain",
+        "instructions": "The policy stays **accept** for now, so that your session is not cut off:\n\n```bash\nsudo nft add table inet hc\nsudo nft add chain inet hc entree '{ type filter hook input priority 0; policy accept; }'\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "serveur",
+          "command": "sudo nft list chain inet hc entree",
+          "expect": "hook input"
+        }
+      },
+      {
+        "title": "Allow rules",
+        "instructions": "```bash\nsudo nft add rule inet hc entree ct state established,related accept\nsudo nft add rule inet hc entree iif lo accept\nsudo nft add rule inet hc entree tcp dport 22 accept\nsudo nft add rule inet hc entree icmp type echo-request limit rate 5/second accept\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "serveur",
+          "command": "sudo nft list chain inet hc entree",
+          "expect": "tcp dport 22 accept"
+        }
+      },
+      {
+        "title": "Default policy: drop",
+        "instructions": "Finally switch the policy. Your SSH session stays open thanks to the `established` rule:\n\n```bash\nsudo nft chain inet hc entree '{ policy drop; }'\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "serveur",
+          "command": "sudo nft list chain inet hc entree",
+          "expect": "policy drop"
+        }
+      }
+    ]
+  }
+}

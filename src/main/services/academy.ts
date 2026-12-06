@@ -4,7 +4,7 @@ import type { AcademyDomain, Course, CourseMeta, LabDef, PdfDoc } from '@shared/
 import { exists, readJson } from './fsutil'
 import { uid } from './ids'
 import { AppError, type ProfileService } from './profiles'
-import { trMain } from '@shared/i18n'
+import { trMain, type Lang } from '@shared/i18n'
 
 interface CourseFile extends Omit<CourseMeta, 'hasLab'> {
   lab?: LabDef
@@ -18,7 +18,8 @@ const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,80}$/
  * plus la bibliothèque de PDF personnels.
  */
 export class AcademyService {
-  private cache: Map<string, Course> | null = null
+  /** Catalogue par langue : les cours peuvent fournir course.en.json et <chapitre>.en.md. */
+  private cache = new Map<Lang, Map<string, Course>>()
 
   constructor(
     private contentDir: string,
@@ -29,11 +30,13 @@ export class AcademyService {
     return join(this.profiles.dir, 'courses')
   }
 
-  async domains(): Promise<AcademyDomain[]> {
-    return readJson<AcademyDomain[]>(join(this.contentDir, 'domains.json'), [])
+  async domains(lang: Lang = 'fr'): Promise<AcademyDomain[]> {
+    const fr = await readJson<AcademyDomain[]>(join(this.contentDir, 'domains.json'), [])
+    if (lang === 'fr') return fr
+    return readJson<AcademyDomain[]>(join(this.contentDir, `domains.${lang}.json`), fr)
   }
 
-  private async loadDir(root: string, into: Map<string, Course>): Promise<void> {
+  private async loadDir(root: string, into: Map<string, Course>, lang: Lang): Promise<void> {
     let ids: string[] = []
     try {
       ids = (await fs.readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name)
@@ -41,38 +44,41 @@ export class AcademyService {
       return
     }
     for (const dir of ids) {
-      const file = join(root, dir, 'course.json')
-      const def = await readJson<CourseFile | null>(file, null)
+      // Version traduite si elle existe, sinon le cours d'origine (français).
+      const localized = lang === 'fr' ? null : await readJson<CourseFile | null>(join(root, dir, `course.${lang}.json`), null)
+      const def = localized ?? (await readJson<CourseFile | null>(join(root, dir, 'course.json'), null))
       if (!def || !def.id || !Array.isArray(def.chapters)) continue
       const chapterContent: Record<string, string> = {}
       for (const ch of def.chapters) {
         if (!SAFE_ID.test(ch.id)) continue
-        chapterContent[ch.id] = await fs.readFile(join(root, dir, `${ch.id}.md`), 'utf8').catch(() => '')
+        const read = (name: string): Promise<string | null> => fs.readFile(join(root, dir, name), 'utf8').catch(() => null)
+        chapterContent[ch.id] = (localized && (await read(`${ch.id}.${lang}.md`))) || (await read(`${ch.id}.md`)) || ''
       }
       const { lab, ...meta } = def
       into.set(def.id, { ...meta, resources: meta.resources ?? [], tags: meta.tags ?? [], hasLab: Boolean(lab), chapterContent, lab })
     }
   }
 
-  private async all(): Promise<Map<string, Course>> {
-    if (this.cache) return this.cache
+  private async all(lang: Lang): Promise<Map<string, Course>> {
+    const cached = this.cache.get(lang)
+    if (cached) return cached
     const map = new Map<string, Course>()
-    await this.loadDir(join(this.contentDir, 'courses'), map)
-    await this.loadDir(this.userCoursesDir(), map)
-    this.cache = map
+    await this.loadDir(join(this.contentDir, 'courses'), map, lang)
+    await this.loadDir(this.userCoursesDir(), map, lang)
+    this.cache.set(lang, map)
     return map
   }
 
   invalidate(): void {
-    this.cache = null
+    this.cache.clear()
   }
 
-  async catalog(): Promise<CourseMeta[]> {
-    return [...(await this.all()).values()].map(({ chapterContent: _c, lab: _l, ...meta }) => meta)
+  async catalog(lang: Lang = 'fr'): Promise<CourseMeta[]> {
+    return [...(await this.all(lang)).values()].map(({ chapterContent: _c, lab: _l, ...meta }) => meta)
   }
 
-  async course(id: string): Promise<Course> {
-    const c = (await this.all()).get(id)
+  async course(id: string, lang: Lang = 'fr'): Promise<Course> {
+    const c = (await this.all(lang)).get(id)
     if (!c) throw new AppError('NOT_FOUND', trMain('Cours introuvable'))
     return c
   }
@@ -84,8 +90,10 @@ export class AcademyService {
     const dest = join(this.userCoursesDir(), def.id)
     await fs.mkdir(dest, { recursive: true })
     await fs.copyFile(join(folder, 'course.json'), join(dest, 'course.json'))
+    if (await exists(join(folder, 'course.en.json'))) await fs.copyFile(join(folder, 'course.en.json'), join(dest, 'course.en.json'))
     for (const ch of def.chapters ?? []) {
-      if (SAFE_ID.test(ch.id) && (await exists(join(folder, `${ch.id}.md`)))) await fs.copyFile(join(folder, `${ch.id}.md`), join(dest, `${ch.id}.md`))
+      if (!SAFE_ID.test(ch.id)) continue
+      for (const name of [`${ch.id}.md`, `${ch.id}.en.md`]) if (await exists(join(folder, name))) await fs.copyFile(join(folder, name), join(dest, name))
     }
     this.invalidate()
     const c = await this.course(def.id)

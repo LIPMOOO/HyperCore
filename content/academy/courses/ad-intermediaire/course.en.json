@@ -1,0 +1,103 @@
+{
+  "id": "ad-intermediaire",
+  "domain": "windows-server-ad",
+  "level": "intermediate",
+  "title": "Users, groups and Group Policy",
+  "summary": "Organize the directory into OUs, apply the AGDLP method and configure computers with GPOs.",
+  "durationMin": 120,
+  "tags": [
+    "OU",
+    "utilisateurs",
+    "groupes",
+    "AGDLP",
+    "GPO",
+    "délégation"
+  ],
+  "chapters": [
+    {
+      "id": "utilisateurs-ou",
+      "title": "OUs and user accounts"
+    },
+    {
+      "id": "groupes",
+      "title": "Groups and the AGDLP method"
+    },
+    {
+      "id": "gpo",
+      "title": "Group Policy Objects (GPOs)"
+    }
+  ],
+  "resources": [
+    {
+      "title": "ActiveDirectory module for PowerShell",
+      "url": "https://learn.microsoft.com/fr-fr/powershell/module/activedirectory/"
+    },
+    {
+      "title": "Active Directory group scopes",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/manage/understand-security-groups"
+    },
+    {
+      "title": "Group Policy overview",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview"
+    }
+  ],
+  "lab": {
+    "title": "Structure the Accounting department",
+    "objectives": [
+      "Create the OU tree",
+      "Create accounts from an array",
+      "Apply AGDLP to a share",
+      "Link a GPO to the OU"
+    ],
+    "machines": [
+      {
+        "role": "dc",
+        "os": "windows-server",
+        "minMemoryMB": 2048,
+        "description": "The lab.local lab domain controller (previous course)."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Create the OUs",
+        "instructions": "```powershell\n$racine = (Get-ADDomain).DistinguishedName\nNew-ADOrganizationalUnit -Name 'HYPERCORE' -Path $racine\nNew-ADOrganizationalUnit -Name 'Comptabilite' -Path \"OU=HYPERCORE,$racine\"\nNew-ADOrganizationalUnit -Name 'Groupes' -Path \"OU=HYPERCORE,$racine\"\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-ADOrganizationalUnit -Filter 'Name -eq ''Comptabilite''').Name\"",
+          "expect": "Comptabilite"
+        }
+      },
+      {
+        "title": "Create three accounts",
+        "instructions": "```powershell\n$ou = (Get-ADOrganizationalUnit -Filter \"Name -eq 'Comptabilite'\").DistinguishedName\n$mdp = Read-Host -AsSecureString 'Mot de passe initial'\n'claire.dupont','marc.leroy','sarah.benali' | ForEach-Object {\n  $p, $n = $_.Split('.')\n  New-ADUser -Name \"$p $n\" -GivenName $p -Surname $n -SamAccountName $_ -UserPrincipalName \"$_@lab.local\" -Path $ou -AccountPassword $mdp -ChangePasswordAtLogon $true -Enabled $true\n}\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-ADUser -Filter * -SearchBase (Get-ADOrganizationalUnit -Filter 'Name -eq ''Comptabilite''').DistinguishedName).Count\"",
+          "expect": "^\\s*3\\s*$"
+        }
+      },
+      {
+        "title": "Global and domain local groups",
+        "instructions": "Apply **AGDLP**: accounts go into a global group, and the global group goes into a domain local group.\n\n```powershell\n$og = (Get-ADOrganizationalUnit -Filter \"Name -eq 'Groupes'\").DistinguishedName\nNew-ADGroup GG_Compta -GroupScope Global -Path $og\nNew-ADGroup DL_Partage_Compta_RW -GroupScope DomainLocal -Path $og\nGet-ADUser -Filter * -SearchBase (Get-ADOrganizationalUnit -Filter \"Name -eq 'Comptabilite'\").DistinguishedName | ForEach-Object { Add-ADGroupMember GG_Compta -Members $_ }\nAdd-ADGroupMember DL_Partage_Compta_RW -Members GG_Compta\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-ADGroupMember DL_Partage_Compta_RW).Name\"",
+          "expect": "GG_Compta"
+        }
+      },
+      {
+        "title": "Link a GPO",
+        "instructions": "```powershell\nNew-GPO -Name 'HC - Compta - Fond d''écran' | New-GPLink -Target (Get-ADOrganizationalUnit -Filter \"Name -eq 'Comptabilite'\").DistinguishedName\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "dc",
+          "command": "powershell -NoProfile -Command \"(Get-GPInheritance -Target (Get-ADOrganizationalUnit -Filter 'Name -eq ''Comptabilite''').DistinguishedName).GpoLinks.DisplayName\"",
+          "expect": "HC - Compta"
+        }
+      }
+    ]
+  }
+}

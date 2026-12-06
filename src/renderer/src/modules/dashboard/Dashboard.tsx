@@ -276,10 +276,11 @@ function AcademyWidget() {
   const [catalog, setCatalog] = useState<CourseMeta[]>([])
   const [progress, setProgress] = useState<Record<string, string[]>>({})
   const openTab = useSession((s) => s.openTab)
+  const lang = useLang()
   useEffect(() => {
-    void api.academy.catalog().then(setCatalog).catch(() => undefined)
+    void api.academy.catalog(lang).then(setCatalog).catch(() => undefined)
     void api.store.get<Record<string, string[]>>('progress', {}).then(setProgress)
-  }, [])
+  }, [lang])
   const started = catalog.filter((c) => progress[c.id]?.length).slice(0, 3)
   const list = started.length ? started : catalog.slice(0, 3)
   return (

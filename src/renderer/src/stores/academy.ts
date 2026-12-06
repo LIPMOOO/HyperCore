@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { AcademyDomain, CourseMeta, Flashcard, LabSession, Note } from '@shared/types'
 import { api } from '../lib/api'
+import { useSession } from './session'
 
 export interface CourseProgress {
   done: string[]
@@ -10,6 +11,8 @@ export interface CourseProgress {
 
 interface AcademyState {
   loaded: boolean
+  /** Langue du catalogue chargé (les cours peuvent être traduits). */
+  lang: 'fr' | 'en' | null
   error: string | null
   domains: AcademyDomain[]
   catalog: CourseMeta[]
@@ -34,6 +37,7 @@ export const useAcademy = create<AcademyState>((set, get) => {
   const persist = (key: 'progress' | 'notes' | 'flashcards' | 'labSessions', value: unknown): void => void api.store.set(key, value).catch(() => undefined)
   return {
     loaded: false,
+    lang: null,
     error: null,
     domains: [],
     catalog: [],
@@ -43,17 +47,18 @@ export const useAcademy = create<AcademyState>((set, get) => {
     labs: {},
 
     async load(force = false) {
-      if (get().loaded && !force) return
+      const lang = useSession.getState().settings.language
+      if (get().loaded && get().lang === lang && !force) return
       try {
         const [domains, catalog, progress, notes, cards, labs] = await Promise.all([
-          api.academy.domains(),
-          api.academy.catalog(),
+          api.academy.domains(lang),
+          api.academy.catalog(lang),
           api.store.get<Record<string, CourseProgress>>('progress', {}),
           api.store.get<Note[]>('notes', []),
           api.store.get<Flashcard[]>('flashcards', []),
           api.store.get<Record<string, LabSession>>('labSessions', {})
         ])
-        set({ domains, catalog, progress, notes, cards, labs, loaded: true, error: null })
+        set({ domains, catalog, progress, notes, cards, labs, lang, loaded: true, error: null })
       } catch (e) {
         set({ error: (e as Error).message, loaded: true })
       }

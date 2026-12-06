@@ -124,9 +124,9 @@ export const api = {
     radios: (q: { tag?: string; name?: string; limit?: number }) => call<RadioStation[]>('music:radios', q)
   },
   academy: {
-    domains: () => call<AcademyDomain[]>('academy:domains'),
-    catalog: () => call<CourseMeta[]>('academy:catalog'),
-    course: (id: string) => call<Course>('academy:course', id),
+    domains: (lang?: 'fr' | 'en') => call<AcademyDomain[]>('academy:domains', lang),
+    catalog: (lang?: 'fr' | 'en') => call<CourseMeta[]>('academy:catalog', lang),
+    course: (id: string, lang?: 'fr' | 'en') => call<Course>('academy:course', id, lang),
     importCourse: (folder: string) => call<CourseMeta>('academy:importCourse', folder),
     pdfs: () => call<PdfDoc[]>('academy:pdfs'),
     importPdfs: (files: string[]) => call<PdfDoc[]>('academy:importPdfs', files),

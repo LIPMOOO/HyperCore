@@ -16,7 +16,7 @@ import { SshService } from './services/ssh'
 import { hostMetrics } from './services/system'
 import { runMigrations, snapshotData } from './services/migrations'
 import { Updater, updatePrefsFile } from './services/updater'
-import { trMain, setLanguage } from '@shared/i18n'
+import { currentLanguage, setLanguage, trMain, type Lang } from '@shared/i18n'
 
 /* ------------------------------------------------------------------ */
 /* Initialisation                                                      */
@@ -254,9 +254,10 @@ function registerIpc(): void {
   handle('music:radios', (q) => searchRadios(q))
 
   // Academy
-  handle('academy:domains', () => academy.domains())
-  handle('academy:catalog', () => academy.catalog())
-  handle('academy:course', (id: string) => academy.course(id))
+  const courseLang = (l: unknown): Lang => (l === 'en' || l === 'fr' ? l : currentLanguage())
+  handle('academy:domains', (lang?: Lang) => academy.domains(courseLang(lang)))
+  handle('academy:catalog', (lang?: Lang) => academy.catalog(courseLang(lang)))
+  handle('academy:course', (id: string, lang?: Lang) => academy.course(id, courseLang(lang)))
   handle('academy:importCourse', (folder: string) => academy.importCourse(folder))
   handle('academy:pdfs', () => academy.pdfs())
   handle('academy:importPdfs', (files: string[]) => academy.importPdfs(files))

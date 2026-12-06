@@ -1,0 +1,105 @@
+{
+  "id": "win-admin-intermediaire",
+  "domain": "windows-admin",
+  "level": "intermediate",
+  "title": "Services, storage and scheduled tasks",
+  "summary": "Manage services, disks and NTFS permissions, then automate with Task Scheduler and troubleshoot with event logs.",
+  "durationMin": 100,
+  "tags": [
+    "services",
+    "NTFS",
+    "diskpart",
+    "planificateur",
+    "journaux"
+  ],
+  "chapters": [
+    {
+      "id": "services",
+      "title": "Windows services"
+    },
+    {
+      "id": "stockage",
+      "title": "Disks, volumes and NTFS permissions"
+    },
+    {
+      "id": "taches-journaux",
+      "title": "Scheduled tasks and event logs"
+    }
+  ],
+  "resources": [
+    {
+      "title": "Get-Service and service management",
+      "url": "https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.management/get-service"
+    },
+    {
+      "title": "Storage module (Get-Disk, New-Partition…)",
+      "url": "https://learn.microsoft.com/fr-fr/powershell/module/storage/"
+    },
+    {
+      "title": "icacls: NTFS permissions",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/administration/windows-commands/icacls"
+    },
+    {
+      "title": "ScheduledTasks module",
+      "url": "https://learn.microsoft.com/fr-fr/powershell/module/scheduledtasks/"
+    }
+  ],
+  "lab": {
+    "title": "Data sharing and automatic cleanup",
+    "objectives": [
+      "Create a data folder with precise NTFS permissions",
+      "Schedule a daily cleanup task",
+      "Check the Task Scheduler service"
+    ],
+    "machines": [
+      {
+        "role": "poste",
+        "os": "windows",
+        "minMemoryMB": 2048,
+        "description": "A Windows computer or server with OpenSSH Server."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Create the C:\\Donnees folder",
+        "instructions": "Create the folder, then break inheritance while copying the existing permissions:\n\n```powershell\nNew-Item -ItemType Directory C:\\Donnees\nicacls C:\\Donnees /inheritance:d\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "powershell -NoProfile -Command \"Test-Path C:\\Donnees\"",
+          "expect": "True"
+        }
+      },
+      {
+        "title": "Give Users modify rights",
+        "instructions": "Grant **Modify** rights to the Users group (SID `S-1-5-32-545`), inherited by subfolders and files:\n\n```powershell\nicacls C:\\Donnees /grant '*S-1-5-32-545:(OI)(CI)M'\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "icacls C:\\Donnees",
+          "expect": "\\(OI\\)\\(CI\\)\\(M\\)"
+        }
+      },
+      {
+        "title": "Schedule the cleanup",
+        "instructions": "Create the `HC-Nettoyage` task. Every day at 3 am it deletes `.tmp` files older than 7 days:\n\n```powershell\n$cmd = 'Get-ChildItem C:\\Donnees -Recurse -Filter *.tmp | Where-Object LastWriteTime -lt (Get-Date).AddDays(-7) | Remove-Item -Force'\n$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument \"-NoProfile -Command $cmd\"\n$trigger = New-ScheduledTaskTrigger -Daily -At 3am\nRegister-ScheduledTask -TaskName 'HC-Nettoyage' -Action $action -Trigger $trigger -User 'SYSTEM' -RunLevel Highest\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "powershell -NoProfile -Command \"(Get-ScheduledTask -TaskName HC-Nettoyage).State\"",
+          "expect": "Ready"
+        }
+      },
+      {
+        "title": "Check the Task Scheduler service",
+        "instructions": "The `Schedule` service must be running and set to start automatically:\n\n```powershell\nGet-Service Schedule | Select-Object Status, StartType\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "powershell -NoProfile -Command \"(Get-Service Schedule).Status\"",
+          "expect": "Running"
+        }
+      }
+    ]
+  }
+}

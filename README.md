@@ -103,6 +103,7 @@ Tout reste sur votre machine : pas de compte en ligne, pas de télémétrie.
 - 4 domaines : **Administration Windows**, **Windows Server & AD**, **Réseaux**, **Docker & conteneurs**
 - 3 niveaux : débutant, intermédiaire, avancé
 - **12 cours, 36 chapitres** au style documentation : encadrés, exercices avec solution masquée, code coloré et ressources officielles
+- Cours et labs disponibles **en français et en anglais**, selon la langue de l'interface
 - **12 labs sur vos propres VM** : machines requises, étapes guidées, vérification automatique de chaque étape par SSH, instantané de la VM avant de commencer et retour à l'état initial en un clic
 - **Bibliothèque PDF** avec lecteur intégré (zoom, recherche), notes par chapitre ou par document
 - **Fiches de révision** à répétition espacée (système de Leitner)
@@ -117,7 +118,7 @@ Tout reste sur votre machine : pas de compte en ligne, pas de télémétrie.
 - **Sauvegardes** planifiées du profil, restauration en un clic et annulable
 - **6 thèmes**, couleur d'accent, effet verre, animations, taille du texte
 - **Espaces de travail** multiples, onglets détachables, plein écran
-- Interface en **français** et en **anglais**
+- Interface **entièrement bilingue** français / anglais, changement de langue à chaud
 
 </td>
 </tr>
@@ -257,7 +258,7 @@ HyperCore/
 │   │       ├── stores/        # État global (Zustand)
 │   │       └── styles/        # Système de design et thèmes
 │   └── shared/                # Types et logique partagés
-├── content/academy/           # Cours livrés avec l'application
+├── content/academy/           # Cours livrés avec l'application (FR + *.en)
 ├── tests/                     # Tests Vitest
 ├── docs/                      # Bannière et captures du README
 └── .github/workflows/         # CI et publication des releases
@@ -302,7 +303,7 @@ Le workflow **Release** vérifie que le tag correspond à la version de `package
 - [x] Module Academy : 12 cours (4 domaines × 3 niveaux), 12 labs vérifiés par SSH, PDF, notes, révisions
 - [x] Stockage & sauvegardes : disques virtuels (créer, agrandir, cloner, compacter), sauvegardes planifiées, restauration annulable
 - [x] Éditeur visuel d'automatisations
-- [ ] Traduction anglaise complète
+- [x] Traduction anglaise complète : interface, messages et cours
 
 ## 📄 Licence
 

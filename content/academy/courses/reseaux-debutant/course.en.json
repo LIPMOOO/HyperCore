@@ -1,0 +1,92 @@
+{
+  "id": "reseaux-debutant",
+  "domain": "networking",
+  "level": "beginner",
+  "title": "Networking fundamentals",
+  "summary": "The OSI and TCP/IP models, IPv4 addressing and essential diagnostic tools.",
+  "durationMin": 80,
+  "tags": [
+    "OSI",
+    "TCP/IP",
+    "IPv4",
+    "ping",
+    "traceroute",
+    "DNS"
+  ],
+  "chapters": [
+    {
+      "id": "modeles",
+      "title": "The OSI and TCP/IP models"
+    },
+    {
+      "id": "ipv4",
+      "title": "IPv4 addressing"
+    },
+    {
+      "id": "diagnostic",
+      "title": "Diagnostic tools"
+    }
+  ],
+  "resources": [
+    {
+      "title": "RFC 1918: private addresses",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918"
+    },
+    {
+      "title": "TCP and UDP port list (IANA)",
+      "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+    },
+    {
+      "title": "Wireshark user's guide",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/"
+    }
+  ],
+  "lab": {
+    "title": "Diagnose a Linux server's connectivity",
+    "objectives": [
+      "Identify the IP address, mask and gateway",
+      "Test the gateway and the Internet",
+      "Check DNS resolution"
+    ],
+    "machines": [
+      {
+        "role": "linux",
+        "os": "linux",
+        "minMemoryMB": 512,
+        "description": "A Linux VM (Debian, Ubuntu…) reachable over SSH."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Address and mask",
+        "instructions": "Display the IPv4 configuration and find the address in CIDR notation (`192.168.1.20/24`):\n\n```bash\nip -4 addr show\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "linux",
+          "command": "ip -4 -o addr show scope global",
+          "expect": "inet \\d+\\.\\d+\\.\\d+\\.\\d+/\\d+"
+        }
+      },
+      {
+        "title": "Default gateway",
+        "instructions": "The default route shows the gateway:\n\n```bash\nip route show default\nping -c 3 $(ip route show default | awk '{print $3}')\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "linux",
+          "command": "ping -c 2 -W 2 $(ip route show default | awk '{print $3; exit}')",
+          "expect": "(?i)\\b0% packet loss"
+        }
+      },
+      {
+        "title": "DNS resolution",
+        "instructions": "Check that the server resolves a public name:\n\n```bash\ncat /etc/resolv.conf\ngetent hosts debian.org\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "linux",
+          "command": "getent hosts debian.org",
+          "expect": "\\d+\\.\\d+\\.\\d+\\.\\d+|[0-9a-f:]{6,}"
+        }
+      }
+    ]
+  }
+}

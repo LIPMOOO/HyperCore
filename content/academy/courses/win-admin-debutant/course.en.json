@@ -1,0 +1,90 @@
+{
+  "id": "win-admin-debutant",
+  "domain": "windows-admin",
+  "level": "beginner",
+  "title": "Getting started with Windows administration",
+  "summary": "Administration tools, local accounts and first steps with PowerShell.",
+  "durationMin": 75,
+  "tags": [
+    "MMC",
+    "comptes locaux",
+    "UAC",
+    "PowerShell"
+  ],
+  "chapters": [
+    {
+      "id": "outils",
+      "title": "Administration tools"
+    },
+    {
+      "id": "comptes",
+      "title": "Local accounts and groups"
+    },
+    {
+      "id": "powershell",
+      "title": "First steps with PowerShell"
+    }
+  ],
+  "resources": [
+    {
+      "title": "PowerShell documentation (Microsoft Learn)",
+      "url": "https://learn.microsoft.com/fr-fr/powershell/"
+    },
+    {
+      "title": "Windows local accounts",
+      "url": "https://learn.microsoft.com/fr-fr/windows/security/identity-protection/access-control/local-accounts"
+    },
+    {
+      "title": "How User Account Control works",
+      "url": "https://learn.microsoft.com/fr-fr/windows/security/application-security/application-control/user-account-control/how-it-works"
+    }
+  ],
+  "lab": {
+    "title": "Create and secure a local account",
+    "objectives": [
+      "Create a standard local account with PowerShell",
+      "Add it to the “Remote Desktop Users” group",
+      "Check the configuration remotely"
+    ],
+    "machines": [
+      {
+        "role": "poste",
+        "os": "windows",
+        "minMemoryMB": 2048,
+        "description": "A Windows 10/11 computer with OpenSSH Server enabled (Settings › Optional features)."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Create the hc-stagiaire account",
+        "instructions": "In a PowerShell console **run as administrator** on the computer:\n\n```powershell\n$mdp = Read-Host -AsSecureString 'Mot de passe'\nNew-LocalUser -Name 'hc-stagiaire' -Password $mdp -FullName 'Stagiaire HYPERCORE' -Description 'Compte de lab'\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "powershell -NoProfile -Command \"(Get-LocalUser -Name 'hc-stagiaire').Enabled\"",
+          "expect": "True"
+        }
+      },
+      {
+        "title": "Allow Remote Desktop",
+        "instructions": "Add the account to the Remote Desktop Users group. The group name depends on the system language: use its SID, which is the same everywhere.\n\n```powershell\n$g = Get-LocalGroup -SID 'S-1-5-32-555'\nAdd-LocalGroupMember -Group $g -Member 'hc-stagiaire'\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "powershell -NoProfile -Command \"Get-LocalGroupMember -SID S-1-5-32-555 | Select-Object -ExpandProperty Name\"",
+          "expect": "hc-stagiaire"
+        }
+      },
+      {
+        "title": "Force a password change",
+        "instructions": "The trainee must choose their own password at first sign-in:\n\n```powershell\nnet user hc-stagiaire /logonpasswordchg:yes\n```",
+        "check": {
+          "type": "ssh-command",
+          "machine": "poste",
+          "command": "net user hc-stagiaire",
+          "expect": "(?i)(password|mot de passe).*(expire|expir)"
+        }
+      }
+    ]
+  }
+}

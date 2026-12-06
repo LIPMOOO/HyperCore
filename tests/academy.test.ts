@@ -76,3 +76,60 @@ describe('contenu Academy', () => {
     }
   })
 })
+
+describe('contenu Academy en anglais', () => {
+  const root = join(__dirname, '..', 'content', 'academy')
+  const dirs = readdirSync(join(root, 'courses'))
+  const read = (...p: string[]): string => readFileSync(join(root, ...p), 'utf8')
+  /** Langages des blocs de code, dans l'ordre (y compris dans les encadrés « > »). */
+  const fences = (md: string): string[] =>
+    md
+      .split('\n')
+      .map((l) => /^(?:>\s?)*```(\S*)/.exec(l)?.[1])
+      .filter((x): x is string => x !== undefined)
+  const callouts = (md: string): string[] => [...md.matchAll(/^>\s*\[!(\w+)\]/gm)].map((m) => m[1])
+  const codeBlocks = (md: string): string[] => [...md.matchAll(/```[\s\S]*?```/g)].map((m) => m[0])
+
+  type Course = {
+    id: string
+    domain: string
+    level: string
+    chapters: { id: string }[]
+    lab?: {
+      machines: { role: string; os: string }[]
+      steps: { instructions: string; check?: { type: string; machine: string; command: string; expect: string } }[]
+    }
+  }
+
+  it('traduit les domaines avec les mêmes identifiants', () => {
+    const fr = JSON.parse(read('domains.json')) as { id: string; icon: string }[]
+    const en = JSON.parse(read('domains.en.json')) as { id: string; icon: string }[]
+    expect(en.map((d) => [d.id, d.icon])).toEqual(fr.map((d) => [d.id, d.icon]))
+  })
+
+  it('garde la même structure et les mêmes vérifications de lab', () => {
+    for (const d of dirs) {
+      const fr = JSON.parse(read('courses', d, 'course.json')) as Course
+      const en = JSON.parse(read('courses', d, 'course.en.json')) as Course
+      expect([en.id, en.domain, en.level]).toEqual([fr.id, fr.domain, fr.level])
+      expect(en.chapters.map((c) => c.id)).toEqual(fr.chapters.map((c) => c.id))
+      expect(en.lab?.machines.map((m) => [m.role, m.os])).toEqual(fr.lab?.machines.map((m) => [m.role, m.os]))
+      expect(en.lab?.steps.map((s) => s.check)).toEqual(fr.lab?.steps.map((s) => s.check))
+      fr.lab?.steps.forEach((s, i) => {
+        expect(codeBlocks(en.lab!.steps[i].instructions)).toHaveLength(codeBlocks(s.instructions).length)
+      })
+    }
+  })
+
+  it('a chaque chapitre en anglais avec les mêmes blocs et encadrés', () => {
+    for (const d of dirs) {
+      const fr = JSON.parse(read('courses', d, 'course.json')) as Course
+      for (const ch of fr.chapters) {
+        const fmd = read('courses', d, `${ch.id}.md`)
+        const emd = read('courses', d, `${ch.id}.en.md`)
+        expect(fences(emd), `${d}/${ch.id}`).toEqual(fences(fmd))
+        expect(callouts(emd), `${d}/${ch.id}`).toEqual(callouts(fmd))
+      }
+    }
+  })
+})

@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import type { Course, Flashcard, Note } from '@shared/types'
 import { api } from '../../lib/api'
-import { useT } from '../../lib/i18n'
+import { useLang, useT } from '../../lib/i18n'
 import { cx, uid } from '../../lib/util'
 import { percent, useAcademy } from '../../stores/academy'
 import { useSession } from '../../stores/session'
@@ -30,17 +30,18 @@ export type Go = (params: Record<string, string | undefined>) => void
 
 export function useCourse(id: string): { course: Course | null; error: string | null } {
   const [state, setState] = useState<{ course: Course | null; error: string | null }>({ course: null, error: null })
+  const lang = useLang()
   useEffect(() => {
     let alive = true
     setState({ course: null, error: null })
     api.academy
-      .course(id)
+      .course(id, lang)
       .then((course) => alive && setState({ course, error: null }))
       .catch((e: Error) => alive && setState({ course: null, error: e.message }))
     return () => {
       alive = false
     }
-  }, [id])
+  }, [id, lang])
   return state
 }
 
