@@ -33,6 +33,7 @@ import { Button, Empty, Field, IconButton, Modal, SearchInput, Segmented, Spinne
 import { Cover } from './PlayerBar'
 import { Visualizer } from './Visualizer'
 import './music.css'
+import { N_ } from '@shared/i18n'
 
 type View = 'home' | 'tracks' | 'albums' | 'artists' | 'playlists' | 'radios' | 'favorites' | 'history' | 'ambiances' | 'library'
 
@@ -557,9 +558,9 @@ function Radios() {
 /* ------------------------------------------------------------------ */
 
 const AMBIANCE_PRESETS: Omit<Ambiance, 'id'>[] = [
-  { name: 'Concentration', activity: 'Révisions et lecture de cours', accent: '#22c3a6', visualizer: 'wave' },
-  { name: 'Lab de nuit', activity: 'Manipulations sur les VM', accent: '#7c5cff', visualizer: 'bars' },
-  { name: 'Dépannage', activity: 'Administration et incidents', accent: '#f97316', visualizer: 'circle' }
+  { name: N_('Concentration'), activity: N_('Révisions et lecture de cours'), accent: '#22c3a6', visualizer: 'wave' },
+  { name: N_('Lab de nuit'), activity: N_('Manipulations sur les VM'), accent: '#7c5cff', visualizer: 'bars' },
+  { name: N_('Dépannage'), activity: N_('Administration et incidents'), accent: '#f97316', visualizer: 'circle' }
 ]
 
 function AmbianceForm({ initial, onClose }: { initial: Ambiance; onClose: () => void }) {

@@ -36,20 +36,21 @@ import { Badge, Button, IconButton, LevelIcon, Meter, Modal, Ring, Sparkline } f
 import { Cover } from '../music/PlayerBar'
 import { Visualizer } from '../music/Visualizer'
 import './dashboard.css'
+import { N_ } from '@shared/i18n'
 
 const WIDGETS: { type: WidgetType; label: string; icon: typeof Cpu; size: WidgetSize }[] = [
-  { type: 'clock', label: 'Horloge', icon: Clock, size: 's' },
-  { type: 'cpu', label: 'Utilisation CPU', icon: Cpu, size: 's' },
-  { type: 'ram', label: 'Utilisation RAM', icon: MemoryStick, size: 's' },
-  { type: 'vmCount', label: 'VM actives', icon: Boxes, size: 's' },
-  { type: 'vmStates', label: 'État des machines', icon: Boxes, size: 'l' },
-  { type: 'servers', label: 'État des serveurs', icon: Server, size: 'm' },
-  { type: 'network', label: 'Réseau', icon: Network, size: 'm' },
-  { type: 'music', label: 'Lecteur musical', icon: Music2, size: 'm' },
-  { type: 'academy', label: 'Academy', icon: GraduationCap, size: 'm' },
-  { type: 'notifications', label: 'Notifications', icon: Bell, size: 'm' },
-  { type: 'automations', label: 'Automatisations', icon: Workflow, size: 'm' },
-  { type: 'quick', label: 'Actions rapides', icon: Zap, size: 'm' }
+  { type: 'clock', label: N_('Horloge'), icon: Clock, size: 's' },
+  { type: 'cpu', label: N_('Utilisation CPU'), icon: Cpu, size: 's' },
+  { type: 'ram', label: N_('Utilisation RAM'), icon: MemoryStick, size: 's' },
+  { type: 'vmCount', label: N_('VM actives'), icon: Boxes, size: 's' },
+  { type: 'vmStates', label: N_('État des machines'), icon: Boxes, size: 'l' },
+  { type: 'servers', label: N_('État des serveurs'), icon: Server, size: 'm' },
+  { type: 'network', label: N_('Réseau'), icon: Network, size: 'm' },
+  { type: 'music', label: N_('Lecteur musical'), icon: Music2, size: 'm' },
+  { type: 'academy', label: N_('Academy'), icon: GraduationCap, size: 'm' },
+  { type: 'notifications', label: N_('Notifications'), icon: Bell, size: 'm' },
+  { type: 'automations', label: N_('Automatisations'), icon: Workflow, size: 'm' },
+  { type: 'quick', label: N_('Actions rapides'), icon: Zap, size: 'm' }
 ]
 
 function ClockWidget() {

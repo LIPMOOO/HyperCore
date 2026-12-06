@@ -6,6 +6,7 @@ import type { ServerEntry, ServerStatus } from '@shared/types'
 import { launchDetached, run } from './exec'
 import { AppError, type ProfileService } from './profiles'
 import type { SshService } from './ssh'
+import { trMain } from '@shared/i18n'
 
 /** Test de connexion TCP : renvoie la latence en ms ou null. */
 export function tcpProbe(host: string, port: number, timeoutMs = 2500): Promise<number | null> {
@@ -89,7 +90,7 @@ export class ServerService {
   async openRdp(server: ServerEntry, opts: { fullscreen: boolean; width?: number; height?: number }): Promise<void> {
     if (process.platform !== 'win32') {
       const r = await run('xfreerdp', ['--version'], { timeoutMs: 3000 }).catch(() => null)
-      if (!r) throw new AppError('UNSUPPORTED', 'Le Bureau à distance nécessite Windows (mstsc) ou xfreerdp')
+      if (!r) throw new AppError('UNSUPPORTED', trMain('Le Bureau à distance nécessite Windows (mstsc) ou xfreerdp'))
       launchDetached('xfreerdp', [`/v:${server.host}:${server.rdpPort}`, `/u:${server.username}`, opts.fullscreen ? '/f' : '/dynamic-resolution'])
       return
     }

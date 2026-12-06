@@ -20,7 +20,7 @@ import { matchExpect } from '@shared/academy'
 import type { Course, LabMachine, LabSession, ServerEntry } from '@shared/types'
 import { api } from '../../lib/api'
 import { useLang, useT } from '../../lib/i18n'
-import { cx, timeAgo } from '../../lib/util'
+import { cx, mbUnit, timeAgo } from '../../lib/util'
 import { useAcademy } from '../../stores/academy'
 import { attempt, attemptOk, useSession } from '../../stores/session'
 import { Badge, Button, Callout, Empty, Meter, Spinner, Toggle } from '../../components/ui'
@@ -180,7 +180,7 @@ function LabSetup({ course, servers, go }: { course: Course; servers: ServerEntr
                       <Server size={15} className="accent" />
                       <strong className="mono">{m.role}</strong>
                       <Badge>{OS_LABEL[m.os]}</Badge>
-                      {m.minMemoryMB && <span className="faint small">≥ {m.minMemoryMB} Mo</span>}
+                      {m.minMemoryMB && <span className="faint small">≥ {m.minMemoryMB} {mbUnit()}</span>}
                     </div>
                     {m.description && <div className="small dim">{m.description}</div>}
                     <select className="select" value={bindings[m.role] ?? ''} onChange={(e) => setBindings({ ...bindings, [m.role]: e.target.value })}>

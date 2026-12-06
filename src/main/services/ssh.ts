@@ -4,6 +4,7 @@ import { Client, type ClientChannel, type ConnectConfig } from 'ssh2'
 import type { ExecResult, ServerEntry } from '@shared/types'
 import { AppError, type ProfileService } from './profiles'
 import { uid } from './ids'
+import { trMain } from '@shared/i18n'
 
 interface Session {
   id: string
@@ -66,12 +67,12 @@ export class SshService {
     }
     const secret = this.profiles.getSecret(`server:${server.id}:password`)
     if (server.authMethod === 'key') {
-      if (!server.keyPath) throw new AppError('NO_KEY', 'Aucune clé privée configurée')
+      if (!server.keyPath) throw new AppError('NO_KEY', trMain('Aucune clé privée configurée'))
       cfg.privateKey = await fs.readFile(server.keyPath)
       const pass = this.profiles.getSecret(`server:${server.id}:passphrase`)
       if (pass) cfg.passphrase = pass
     } else {
-      if (!secret) throw new AppError('NO_CREDENTIALS', 'Aucun mot de passe enregistré pour ce serveur')
+      if (!secret) throw new AppError('NO_CREDENTIALS', trMain('Aucun mot de passe enregistré pour ce serveur'))
       cfg.password = secret
       cfg.tryKeyboard = true
     }
@@ -93,10 +94,10 @@ export class SshService {
               reject(
                 new AppError(
                   'HOSTKEY_MISMATCH',
-                  `La clé de l'hôte ${server.host} a changé (nouvelle empreinte ${cfg.verify.mismatch}). Vérifiez le serveur avant de lui faire confiance.|${cfg.verify.mismatch}`
+                  `${trMain('La clé de l’hôte {host} a changé (nouvelle empreinte {fp}). Vérifiez le serveur avant de lui faire confiance.', { host: server.host, fp: cfg.verify.mismatch })}|${cfg.verify.mismatch}`
                 )
               )
-            } else if (/authentication/i.test(err.message)) reject(new AppError('AUTH', 'Authentification SSH refusée'))
+            } else if (/authentication/i.test(err.message)) reject(new AppError('AUTH', trMain('Authentification SSH refusée')))
             else reject(new AppError('SSH', err.message))
           })
           const { verify: _v, ...connectCfg } = cfg
@@ -119,11 +120,11 @@ export class SshService {
         session.stream = stream
         stream.on('data', (d: Buffer) => this.events.data(id, d.toString('utf8')))
         stream.stderr.on('data', (d: Buffer) => this.events.data(id, d.toString('utf8')))
-        stream.on('close', () => this.close(id, 'Session terminée'))
+        stream.on('close', () => this.close(id, trMain('Session terminée')))
         resolve()
       })
     })
-    client.on('close', () => this.close(id, 'Connexion fermée'))
+    client.on('close', () => this.close(id, trMain('Connexion fermée')))
     return id
   }
 
@@ -156,7 +157,7 @@ export class SshService {
     const client = await this.connect(server)
     try {
       return await new Promise<ExecResult>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new AppError('TIMEOUT', 'Délai d’exécution dépassé')), timeoutMs)
+        const timer = setTimeout(() => reject(new AppError('TIMEOUT', trMain('Délai d’exécution dépassé'))), timeoutMs)
         client.exec(command, (err, stream) => {
           if (err) {
             clearTimeout(timer)

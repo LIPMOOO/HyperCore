@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { join } from 'node:path'
 import type { UpdatePrefs, UpdateState } from '@shared/types'
 import { readJson, writeJson } from './fsutil'
+import { trMain } from '@shared/i18n'
 
 type AutoUpdater = typeof import('electron-updater').autoUpdater
 type Info = { version: string; releaseNotes?: string | null | { version: string; note: string | null }[]; releaseDate?: string }
@@ -104,7 +105,7 @@ export class Updater {
       this.set({ status: ignored ? 'none' : 'available', version: i.version, releaseNotes: notesToText(i.releaseNotes), releaseDate: i.releaseDate, error: undefined })
       if (ignored) return
       if (this.prefs.mode === 'auto') void this.download().catch(() => undefined)
-      else this.hooks.notify('info', 'Mise à jour disponible', `HYPERCORE Studio ${i.version} est disponible.`)
+      else this.hooks.notify('info', trMain('Mise à jour disponible'), trMain('HYPERCORE Studio {version} est disponible.', { version: i.version }))
     })
     autoUpdater.on('update-not-available', () => this.set({ status: 'none', version: undefined, error: undefined }))
     autoUpdater.on('download-progress', (p) => this.set({ status: 'downloading', progress: Math.round(p.percent), speed: p.bytesPerSecond }))
@@ -113,10 +114,10 @@ export class Updater {
       void this.ensureSnapshot(i.version)
       this.hooks.notify(
         'success',
-        'Mise à jour prête',
+        trMain('Mise à jour prête'),
         this.prefs.mode === 'auto'
-          ? `La version ${i.version} sera installée à la fermeture de l'application, ou dès maintenant si vous redémarrez.`
-          : `La version ${i.version} est téléchargée : redémarrez pour l'installer.`
+          ? trMain('La version {version} sera installée à la fermeture de l’application, ou dès maintenant si vous redémarrez.', { version: i.version })
+          : trMain('La version {version} est téléchargée : redémarrez pour l’installer.', { version: i.version })
       )
     })
     autoUpdater.on('error', (e) => this.set({ status: 'error', error: e.message }))
@@ -164,13 +165,13 @@ export class Updater {
       this.snapshotFor = version
       if (path) this.set({ snapshot: path })
     } catch (e) {
-      this.hooks.notify('warning', 'Copie de sécurité impossible', (e as Error).message)
+      this.hooks.notify('warning', trMain('Copie de sécurité impossible'), (e as Error).message)
     }
   }
 
   /** Copie de sécurité des données puis installation silencieuse et redémarrage. */
   async install(): Promise<void> {
-    if (this.state.status !== 'ready' || !this.state.version) throw new Error('Aucune mise à jour prête à installer')
+    if (this.state.status !== 'ready' || !this.state.version) throw new Error(trMain('Aucune mise à jour prête à installer'))
     await this.ensureSnapshot(this.state.version)
     ;(await this.get()).quitAndInstall(true, true)
   }

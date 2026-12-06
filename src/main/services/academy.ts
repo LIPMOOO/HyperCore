@@ -4,6 +4,7 @@ import type { AcademyDomain, Course, CourseMeta, LabDef, PdfDoc } from '@shared/
 import { exists, readJson } from './fsutil'
 import { uid } from './ids'
 import { AppError, type ProfileService } from './profiles'
+import { trMain } from '@shared/i18n'
 
 interface CourseFile extends Omit<CourseMeta, 'hasLab'> {
   lab?: LabDef
@@ -72,14 +73,14 @@ export class AcademyService {
 
   async course(id: string): Promise<Course> {
     const c = (await this.all()).get(id)
-    if (!c) throw new AppError('NOT_FOUND', 'Cours introuvable')
+    if (!c) throw new AppError('NOT_FOUND', trMain('Cours introuvable'))
     return c
   }
 
   /** Importe un dossier de cours au format HYPERCORE (course.json + chapitres .md). */
   async importCourse(folder: string): Promise<CourseMeta> {
     const def = await readJson<CourseFile | null>(join(folder, 'course.json'), null)
-    if (!def || !def.id || !SAFE_ID.test(def.id)) throw new AppError('INVALID', 'Dossier de cours invalide : course.json manquant ou identifiant incorrect')
+    if (!def || !def.id || !SAFE_ID.test(def.id)) throw new AppError('INVALID', trMain('Dossier de cours invalide : course.json manquant ou identifiant incorrect'))
     const dest = join(this.userCoursesDir(), def.id)
     await fs.mkdir(dest, { recursive: true })
     await fs.copyFile(join(folder, 'course.json'), join(dest, 'course.json'))
@@ -107,7 +108,7 @@ export class AcademyService {
     const list = await this.pdfs()
     for (const file of files) {
       const buf = await fs.readFile(file)
-      if (buf.subarray(0, 5).toString('latin1') !== '%PDF-') throw new AppError('INVALID', `${basename(file)} n'est pas un PDF valide`)
+      if (buf.subarray(0, 5).toString('latin1') !== '%PDF-') throw new AppError('INVALID', trMain('{file} n’est pas un PDF valide', { file: basename(file) }))
       const id = uid()
       await fs.writeFile(join(this.pdfDir(), `${id}.pdf`), buf)
       list.push({ id, title: basename(file).replace(/\.pdf$/i, ''), fileName: basename(file), size: buf.length, importedAt: Date.now() })
@@ -130,7 +131,7 @@ export class AcademyService {
   }
 
   async readPdf(id: string): Promise<Uint8Array> {
-    if (!(await this.pdfs()).some((p) => p.id === id)) throw new AppError('NOT_FOUND', 'Document introuvable')
+    if (!(await this.pdfs()).some((p) => p.id === id)) throw new AppError('NOT_FOUND', trMain('Document introuvable'))
     return new Uint8Array(await fs.readFile(join(this.pdfDir(), `${id}.pdf`)))
   }
 }

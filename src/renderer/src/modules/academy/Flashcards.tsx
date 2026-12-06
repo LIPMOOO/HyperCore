@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, Brain, Layers, Pencil, Plus, RotateCcw, Trash2, Trophy } from 'lucide-react'
 import { isDue, LEITNER_DAYS, reviewCard, type ReviewGrade } from '@shared/academy'
 import type { Flashcard } from '@shared/types'
-import { useLang, useT } from '../../lib/i18n'
+import { useT } from '../../lib/i18n'
 import { cx } from '../../lib/util'
 import { useAcademy } from '../../stores/academy'
 import { useSession } from '../../stores/session'
@@ -12,7 +12,6 @@ import { CardEditor } from './CourseView'
 
 export function Flashcards() {
   const t = useT()
-  const lang = useLang()
   const { cards, saveCards } = useAcademy()
   const confirm = useSession((s) => s.confirm)
   const [review, setReview] = useState<string | null>(null) // nom du paquet, ou '*' pour tous
@@ -39,7 +38,7 @@ export function Flashcards() {
   const dueLabel = (c: Flashcard): string => {
     if (isDue(c, now)) return t('à réviser')
     const days = Math.ceil((c.dueAt - now) / 86_400_000)
-    return lang === 'fr' ? `dans ${days} j` : `in ${days} d`
+    return t('dans {n} j', { n: days })
   }
 
   return (

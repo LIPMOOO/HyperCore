@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Lock, Plus, Trash2, UserRound } from 'lucide-rea
 import type { Profile } from '@shared/types'
 import { ACCENT_PRESETS } from '@shared/defaults'
 import { api } from '../lib/api'
-import { translate } from '../lib/i18n'
+import { translate } from '@shared/i18n'
 import { cx } from '../lib/util'
 import { Button, Field } from './ui'
 
@@ -31,7 +31,10 @@ export function Login({ onLogin }: { onLogin: (p: Profile, lang: 'fr' | 'en') =>
     void load()
   }, [])
 
-  useEffect(() => localStorage.setItem('hc-lang', lang), [lang])
+  useEffect(() => {
+    localStorage.setItem('hc-lang', lang)
+    api.window.language(lang)
+  }, [lang])
 
   const submit = async (): Promise<void> => {
     setError('')

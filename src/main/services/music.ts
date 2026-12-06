@@ -4,6 +4,7 @@ import type { LibraryScanProgress, RadioStation, Track } from '@shared/types'
 import { hashId } from './ids'
 import { exists } from './fsutil'
 import { AppError, type ProfileService } from './profiles'
+import { trMain } from '@shared/i18n'
 
 export const AUDIO_EXT = new Set(['.mp3', '.flac', '.wav', '.ogg', '.oga', '.opus', '.m4a', '.aac', '.wma', '.webm'])
 
@@ -69,7 +70,7 @@ export class MusicService {
   }
 
   async scan(folders: string[], onProgress: (p: LibraryScanProgress) => void): Promise<Track[]> {
-    if (this.scanning) throw new AppError('BUSY', 'Analyse déjà en cours')
+    if (this.scanning) throw new AppError('BUSY', trMain('Analyse déjà en cours'))
     this.scanning = true
     const mm = await import('music-metadata')
     await fs.mkdir(this.coverDir, { recursive: true })
@@ -94,8 +95,8 @@ export class MusicService {
                 id,
                 path: file,
                 title: c.title || file.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, ''),
-                artist: c.artist || c.albumArtist || 'Artiste inconnu',
-                album: c.album || 'Album inconnu',
+                artist: c.artist || c.albumArtist || trMain('Artiste inconnu'),
+                album: c.album || trMain('Album inconnu'),
                 duration: Math.round(meta.format.duration ?? 0),
                 trackNo: c.trackNumber,
                 year: c.year,
@@ -109,8 +110,8 @@ export class MusicService {
                 id,
                 path: file,
                 title: file.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, ''),
-                artist: 'Artiste inconnu',
-                album: 'Album inconnu',
+                artist: trMain('Artiste inconnu'),
+                album: trMain('Album inconnu'),
                 duration: 0,
                 hasCover: false,
                 addedAt: Date.now()
@@ -145,8 +146,8 @@ export class MusicService {
           id,
           path: file,
           title: c.title || file.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, ''),
-          artist: c.artist || 'Artiste inconnu',
-          album: c.album || 'Album inconnu',
+          artist: c.artist || trMain('Artiste inconnu'),
+          album: c.album || trMain('Album inconnu'),
           duration: Math.round(meta.format.duration ?? 0),
           trackNo: c.trackNumber,
           year: c.year,
@@ -223,5 +224,5 @@ export async function searchRadios(query: { tag?: string; name?: string; limit?:
       lastErr = e
     }
   }
-  throw new AppError('NETWORK', `Annuaire des radios injoignable : ${(lastErr as Error)?.message ?? ''}`)
+  throw new AppError('NETWORK', trMain('Annuaire des radios injoignable : {error}', { error: (lastErr as Error)?.message ?? '' }))
 }

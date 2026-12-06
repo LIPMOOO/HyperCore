@@ -5,12 +5,13 @@ import type { NetDevice, NetDeviceStatus, ScanResult } from '@shared/types'
 import { run } from './exec'
 import { AppError } from './profiles'
 import { tcpProbe } from './servers'
+import { trMain } from '@shared/i18n'
 
 const isWin = process.platform === 'win32'
 const HOST_RE = /^[a-zA-Z0-9.\-:_%]{1,253}$/
 
 export function assertHost(host: string): void {
-  if (!HOST_RE.test(host) || host.startsWith('-')) throw new AppError('INVALID', `Hôte invalide : ${host}`)
+  if (!HOST_RE.test(host) || host.startsWith('-')) throw new AppError('INVALID', trMain('Hôte invalide : {host}', { host }))
 }
 
 /** Extrait la latence de la sortie de ping (Windows FR/EN, Linux, macOS). */
@@ -46,9 +47,9 @@ export async function ping(host: string, timeoutMs = 1500): Promise<number | nul
 
 export function* hostsInCidr(cidr: string): Generator<string> {
   const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/.exec(cidr.trim())
-  if (!m) throw new AppError('INVALID', 'Plage invalide (ex. 192.168.1.0/24)')
+  if (!m) throw new AppError('INVALID', trMain('Plage invalide (ex. 192.168.1.0/24)'))
   const bits = Number(m[5])
-  if (bits < 22 || bits > 30) throw new AppError('INVALID', 'Le masque doit être compris entre /22 et /30')
+  if (bits < 22 || bits > 30) throw new AppError('INVALID', trMain('Le masque doit être compris entre /22 et /30'))
   const ip = m.slice(1, 5).reduce((a, o) => (a << 8) + Number(o), 0) >>> 0
   const mask = (0xffffffff << (32 - bits)) >>> 0
   const net = ip & mask
@@ -130,7 +131,7 @@ export async function pingTool(host: string, count = 4): Promise<string> {
   const lines: string[] = []
   for (let i = 0; i < count; i++) {
     const ms = await ping(host)
-    lines.push(ms === null ? `#${i + 1}  ${host} : pas de réponse` : `#${i + 1}  ${host} : ${ms} ms`)
+    lines.push(ms === null ? `#${i + 1}  ${host} : ${trMain('pas de réponse')}` : `#${i + 1}  ${host} : ${ms} ms`)
   }
   return lines.join('\n')
 }
@@ -156,7 +157,7 @@ export async function dnsLookup(name: string): Promise<string> {
     await tryRes('NS', () => dns.resolveNs(name))
     await tryRes('TXT', () => dns.resolveTxt(name).then((t) => t.map((x) => x.join(''))))
   }
-  return out.length ? out.join('\n') : 'Aucun enregistrement trouvé'
+  return out.length ? out.join('\n') : trMain('Aucun enregistrement trouvé')
 }
 
 export const COMMON_PORTS = [21, 22, 23, 25, 53, 80, 110, 135, 139, 143, 389, 443, 445, 636, 993, 995, 1433, 3306, 3389, 5432, 5900, 5985, 8006, 8080, 8443]
@@ -166,7 +167,7 @@ export async function portScan(host: string, ports: number[] = COMMON_PORTS): Pr
   const res = await Promise.all(ports.map(async (p) => ({ p, ms: await tcpProbe(host, p, 1500) })))
   const open = res.filter((r) => r.ms !== null)
   return [
-    `${open.length} port(s) ouvert(s) sur ${ports.length} testés`,
+    trMain('{open} port(s) ouvert(s) sur {total} testés', { open: open.length, total: ports.length }),
     ...open.map((r) => `  ${String(r.p).padEnd(6)} ouvert  (${r.ms} ms)`)
   ].join('\n')
 }
@@ -182,7 +183,7 @@ export function interfaces(): string {
 
 export function wakeOnLan(mac: string, broadcast = '255.255.255.255'): Promise<string> {
   const hex = mac.replace(/[^0-9a-f]/gi, '')
-  if (hex.length !== 12) return Promise.reject(new AppError('INVALID', 'Adresse MAC invalide'))
+  if (hex.length !== 12) return Promise.reject(new AppError('INVALID', trMain('Adresse MAC invalide')))
   const macBuf = Buffer.from(hex, 'hex')
   const packet = Buffer.concat([Buffer.alloc(6, 0xff), ...Array.from({ length: 16 }, () => macBuf)])
   return new Promise((resolve, reject) => {
@@ -196,7 +197,7 @@ export function wakeOnLan(mac: string, broadcast = '255.255.255.255'): Promise<s
       sock.send(packet, 9, broadcast, (err) => {
         sock.close()
         if (err) reject(new AppError('NETWORK', err.message))
-        else resolve(`Paquet magique envoyé à ${mac}`)
+        else resolve(trMain('Paquet magique envoyé à {mac}', { mac }))
       })
     })
   })

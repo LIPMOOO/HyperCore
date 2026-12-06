@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { Ambiance, HistoryEntry, Playlist, RadioStation, Track } from '@shared/types'
 import { api, mediaUrl } from '../lib/api'
 import { useSession } from './session'
+import { tr } from '../lib/i18n'
 
 type Current = { kind: 'track'; track: Track } | { kind: 'radio'; station: RadioStation } | null
 
@@ -107,7 +108,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
   audio.addEventListener('ended', () => get().next(true))
   audio.addEventListener('error', () => {
     if (!audio.src) return
-    set({ error: 'Lecture impossible', playing: false, buffering: false })
+    set({ error: tr('Lecture impossible'), playing: false, buffering: false })
   })
 
   if ('mediaSession' in navigator) {
@@ -271,7 +272,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
         const pl = get().playlists.find((p) => p.id === a.playlistId)
         if (pl?.trackIds.length) get().playTracks(pl.trackIds)
       }
-      s.toast('info', `Ambiance « ${a.name} »`, a.activity)
+      s.toast('info', tr('Ambiance « {name} »', { name: tr(a.name) }), tr(a.activity))
     }
   }
 })

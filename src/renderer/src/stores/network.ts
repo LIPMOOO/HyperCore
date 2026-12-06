@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { NetDevice, NetDeviceStatus, NetLink } from '@shared/types'
 import { api } from '../lib/api'
 import { useSession } from './session'
+import { tr } from '../lib/i18n'
 
 interface NetworkState {
   devices: NetDevice[]
@@ -29,14 +30,14 @@ export function demoNetwork(): { devices: NetDevice[]; links: NetLink[] } {
     demo: true
   })
   const devices = [
-    d('demo-wan', 'Internet', '1.1.1.1', 'cloud', 400, 0),
+    d('demo-wan', tr('Internet'), '1.1.1.1', 'cloud', 400, 0),
     d('demo-fw', 'Pare-feu', '192.168.1.1', 'firewall', 400, 170),
     d('demo-sw', 'Switch cœur', '192.168.1.2', 'switch', 400, 340),
     d('demo-ap', 'Borne Wi-Fi', '192.168.1.3', 'ap', 40, 520),
     d('demo-nas', 'NAS', '192.168.1.10', 'nas', 280, 520),
-    d('demo-hv', 'Hyperviseur', '192.168.1.20', 'server', 520, 520),
-    d('demo-prn', 'Imprimante', '192.168.1.50', 'printer', 760, 520),
-    d('demo-pc', 'Poste admin', '192.168.1.100', 'pc', 40, 700),
+    d('demo-hv', tr('Hyperviseur'), '192.168.1.20', 'server', 520, 520),
+    d('demo-prn', tr('Imprimante'), '192.168.1.50', 'printer', 760, 520),
+    d('demo-pc', tr('Poste admin'), '192.168.1.100', 'pc', 40, 700),
     d('demo-dc', 'DC01 (VM)', '192.168.56.10', 'vm', 420, 700),
     d('demo-web', 'SRV-WEB (VM)', '192.168.56.20', 'vm', 620, 700)
   ]

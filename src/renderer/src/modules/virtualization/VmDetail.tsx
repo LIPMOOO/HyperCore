@@ -3,26 +3,27 @@ import { Camera, Copy, Download, History, Pause, Play, Power, PowerOff, RotateCc
 import type { ServerEntry, Snapshot, VmDetails, VmSummary } from '@shared/types'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
-import { formatMB, formatUptime, uid } from '../../lib/util'
+import { formatMB, formatUptime, gbUnit, uid } from '../../lib/util'
 import { attempt, attemptOk, useSession } from '../../stores/session'
 import { useVms } from '../../stores/vms'
 import { Badge, Button, Callout, IconButton, Meter, Segmented, Sparkline, Spinner } from '../../components/ui'
 import { ConfigureDialog } from './VmDialogs'
+import { N_ } from '@shared/i18n'
 
 const EMPTY: number[] = []
 
 export const STATE_LABEL: Record<string, string> = {
-  running: 'En marche',
-  stopped: 'Arrêtée',
-  paused: 'En pause',
-  saved: 'État enregistré',
-  starting: 'Démarrage…',
-  stopping: 'Arrêt…',
-  error: 'Erreur',
-  unknown: 'Inconnu'
+  running: N_('En marche'),
+  stopped: N_('Arrêtée'),
+  paused: N_('En pause'),
+  saved: N_('État enregistré'),
+  starting: N_('Démarrage…'),
+  stopping: N_('Arrêt…'),
+  error: N_('Erreur'),
+  unknown: N_('Inconnu')
 }
 
-export const PROVIDER_LABEL: Record<string, string> = { virtualbox: 'VirtualBox', vmware: 'VMware', proxmox: 'Proxmox', demo: 'Démo' }
+export const PROVIDER_LABEL: Record<string, string> = { virtualbox: 'VirtualBox', vmware: 'VMware', proxmox: 'Proxmox', demo: N_('Démo') }
 
 export function VmActions({ vm, compact }: { vm: VmSummary; compact?: boolean }) {
   const t = useT()
@@ -235,7 +236,7 @@ export function VmDetail({ vmKey, onClose }: { vmKey: string; onClose?: () => vo
         rdp: vm.osFamily === 'windows',
         sshPort: 22,
         rdpPort: 3389,
-        username: vm.osFamily === 'windows' ? 'Administrateur' : 'root',
+        username: vm.osFamily === 'windows' ? t('Administrateur') : 'root',
         authMethod: 'password',
         group: t('Machines virtuelles'),
         vmKey: vm.key
@@ -312,7 +313,7 @@ export function VmDetail({ vmKey, onClose }: { vmKey: string; onClose?: () => vo
           </div>
           <div className="card">
             <h3>{t('Stockage')}</h3>
-            <div className="metric-big">{live.storageTotalGB ? `${Math.round(live.storageTotalGB)} Go` : `${live.disks.length}`}</div>
+            <div className="metric-big">{live.storageTotalGB ? `${Math.round(live.storageTotalGB)} ${gbUnit()}` : `${live.disks.length}`}</div>
             <div className="faint small">{t('{n} disque(s)', { n: live.disks.length })}</div>
             {live.disks.slice(0, 2).map((d) => (
               <div key={d.name} style={{ marginTop: 8 }}>
@@ -386,13 +387,13 @@ export function VmDetail({ vmKey, onClose }: { vmKey: string; onClose?: () => vo
                 {d.sizeGB !== undefined && (
                   <>
                     <dt>{t('Capacité')}</dt>
-                    <dd>{d.sizeGB} Go</dd>
+                    <dd>{d.sizeGB} {gbUnit()}</dd>
                   </>
                 )}
                 {d.usedGB !== undefined && (
                   <>
                     <dt>{t('Utilisé')}</dt>
-                    <dd>{d.usedGB} Go</dd>
+                    <dd>{d.usedGB} {gbUnit()}</dd>
                   </>
                 )}
               </dl>

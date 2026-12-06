@@ -6,6 +6,7 @@ import { STORE_KEYS } from '@shared/types'
 import { createPasswordRecord, decrypt, deriveKey, encrypt, verifyPassword, type PasswordRecord } from './crypto'
 import { exists, readJson, writeFileAtomic, writeJson } from './fsutil'
 import { uid } from './ids'
+import { trMain } from '@shared/i18n'
 
 interface ProfileRecord extends Profile {
   password: PasswordRecord
@@ -55,10 +56,10 @@ export class ProfileService extends EventEmitter {
 
   async create(name: string, password: string, color: string): Promise<Profile> {
     name = name.trim()
-    if (!name) throw new AppError('INVALID', 'Nom de profil requis')
-    if (password.length < 4) throw new AppError('WEAK_PASSWORD', 'Mot de passe trop court (4 caractères minimum)')
+    if (!name) throw new AppError('INVALID', trMain('Nom de profil requis'))
+    if (password.length < 4) throw new AppError('WEAK_PASSWORD', trMain('Mot de passe trop court (4 caractères minimum)'))
     const recs = await this.records()
-    if (recs.some((r) => r.name.toLowerCase() === name.toLowerCase())) throw new AppError('EXISTS', 'Ce profil existe déjà')
+    if (recs.some((r) => r.name.toLowerCase() === name.toLowerCase())) throw new AppError('EXISTS', trMain('Ce profil existe déjà'))
     const rec: ProfileRecord = { id: uid(), name, color, createdAt: Date.now(), password: await createPasswordRecord(password) }
     await writeJson(this.indexFile, [...recs, rec])
     await fs.mkdir(this.profileDir(rec.id), { recursive: true })
@@ -75,14 +76,14 @@ export class ProfileService extends EventEmitter {
   async login(id: string, password: string): Promise<Profile> {
     const lock = this.failed.get(id)
     if (lock && lock.until > Date.now()) {
-      throw new AppError('LOCKED', `Trop de tentatives. Réessayez dans ${Math.ceil((lock.until - Date.now()) / 1000)} s`)
+      throw new AppError('LOCKED', trMain('Trop de tentatives. Réessayez dans {n} s', { n: Math.ceil((lock.until - Date.now()) / 1000) }))
     }
     const rec = (await this.records()).find((r) => r.id === id)
-    if (!rec) throw new AppError('NOT_FOUND', 'Profil introuvable')
+    if (!rec) throw new AppError('NOT_FOUND', trMain('Profil introuvable'))
     if (!(await verifyPassword(password, rec.password))) {
       const count = (lock?.count ?? 0) + 1
       this.failed.set(id, { count, until: count >= 5 ? Date.now() + Math.min(300, 15 * 2 ** (count - 5)) * 1000 : 0 })
-      throw new AppError('BAD_PASSWORD', 'Mot de passe incorrect')
+      throw new AppError('BAD_PASSWORD', trMain('Mot de passe incorrect'))
     }
     this.failed.delete(id)
     const key = await deriveKey(password, rec.password)
@@ -93,7 +94,7 @@ export class ProfileService extends EventEmitter {
       try {
         vault = JSON.parse(decrypt(key, await fs.readFile(vaultFile)).toString('utf8'))
       } catch {
-        throw new AppError('VAULT_CORRUPT', 'Impossible de déchiffrer le coffre-fort du profil')
+        throw new AppError('VAULT_CORRUPT', trMain('Impossible de déchiffrer le coffre-fort du profil'))
       }
     }
     const { password: _p, ...profile } = rec
@@ -115,7 +116,7 @@ export class ProfileService extends EventEmitter {
   }
 
   private requireSession(): Session {
-    if (!this.session) throw new AppError('LOCKED_SESSION', 'Aucun profil connecté')
+    if (!this.session) throw new AppError('LOCKED_SESSION', trMain('Aucun profil connecté'))
     return this.session
   }
 
@@ -130,10 +131,10 @@ export class ProfileService extends EventEmitter {
 
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
     const s = this.requireSession()
-    if (newPassword.length < 4) throw new AppError('WEAK_PASSWORD', 'Mot de passe trop court (4 caractères minimum)')
+    if (newPassword.length < 4) throw new AppError('WEAK_PASSWORD', trMain('Mot de passe trop court (4 caractères minimum)'))
     const recs = await this.records()
     const rec = recs.find((r) => r.id === s.profile.id)
-    if (!rec || !(await verifyPassword(oldPassword, rec.password))) throw new AppError('BAD_PASSWORD', 'Mot de passe actuel incorrect')
+    if (!rec || !(await verifyPassword(oldPassword, rec.password))) throw new AppError('BAD_PASSWORD', trMain('Mot de passe actuel incorrect'))
     rec.password = await createPasswordRecord(newPassword)
     const key = await deriveKey(newPassword, rec.password)
     await writeFileAtomic(join(s.dir, 'vault.enc'), encrypt(key, Buffer.from(JSON.stringify(s.vault))))
@@ -146,7 +147,7 @@ export class ProfileService extends EventEmitter {
     const s = this.requireSession()
     const recs = await this.records()
     const rec = recs.find((r) => r.id === s.profile.id)
-    if (!rec) throw new AppError('NOT_FOUND', 'Profil introuvable')
+    if (!rec) throw new AppError('NOT_FOUND', trMain('Profil introuvable'))
     rec.name = name.trim() || rec.name
     rec.color = color
     await writeJson(this.indexFile, recs)
@@ -157,8 +158,8 @@ export class ProfileService extends EventEmitter {
   async remove(id: string, password: string): Promise<void> {
     const recs = await this.records()
     const rec = recs.find((r) => r.id === id)
-    if (!rec) throw new AppError('NOT_FOUND', 'Profil introuvable')
-    if (!(await verifyPassword(password, rec.password))) throw new AppError('BAD_PASSWORD', 'Mot de passe incorrect')
+    if (!rec) throw new AppError('NOT_FOUND', trMain('Profil introuvable'))
+    if (!(await verifyPassword(password, rec.password))) throw new AppError('BAD_PASSWORD', trMain('Mot de passe incorrect'))
     if (this.session?.profile.id === id) this.logout()
     await writeJson(
       this.indexFile,
@@ -170,7 +171,7 @@ export class ProfileService extends EventEmitter {
   /* ---------------- Stockage JSON par profil ---------------- */
 
   assertKey(key: string): StoreKey {
-    if (!(STORE_KEYS as readonly string[]).includes(key)) throw new AppError('INVALID_KEY', `Clé de stockage inconnue : ${key}`)
+    if (!(STORE_KEYS as readonly string[]).includes(key)) throw new AppError('INVALID_KEY', trMain('Clé de stockage inconnue : {key}', { key }))
     return key as StoreKey
   }
 
@@ -228,7 +229,7 @@ export class ProfileService extends EventEmitter {
     try {
       s.vault = JSON.parse(decrypt(s.key, await fs.readFile(join(s.dir, 'vault.enc'))).toString('utf8'))
     } catch {
-      throw new AppError('VAULT_CORRUPT', 'Le coffre-fort restauré ne correspond pas au mot de passe actuel')
+      throw new AppError('VAULT_CORRUPT', trMain('Le coffre-fort restauré ne correspond pas au mot de passe actuel'))
     }
   }
 }

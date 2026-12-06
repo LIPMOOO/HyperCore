@@ -18,6 +18,7 @@ import type {
 } from '@shared/types'
 import { AppError } from '../profiles'
 import { osFamily, vmKey, type HypervisorProvider } from './types'
+import { N_, trMain } from '@shared/i18n'
 
 interface PveResource {
   id: string
@@ -40,7 +41,7 @@ export const PROXMOX_OS: OsTypeOption[] = [
   { id: 'win11', label: 'Windows 11 / Server 2022', family: 'windows' },
   { id: 'win10', label: 'Windows 10 / Server 2016-2019', family: 'windows' },
   { id: 'l26', label: 'Linux 2.6 – 6.x', family: 'linux' },
-  { id: 'other', label: 'Autre', family: 'other' }
+  { id: 'other', label: N_('Autre'), family: 'other' }
 ]
 
 export function mapPveState(status: string, qmp?: string): VmState {
@@ -83,7 +84,7 @@ export class ProxmoxProvider implements HypervisorProvider {
 
   private request<T>(method: string, path: string, body?: Record<string, string | number>): Promise<T> {
     const token = this.secret()
-    if (!token) return Promise.reject(new AppError('NO_CREDENTIALS', `Secret du jeton manquant pour ${this.host.name}`))
+    if (!token) return Promise.reject(new AppError('NO_CREDENTIALS', trMain('Secret du jeton manquant pour {name}', { name: this.host.name })))
     const url = new URL(`/api2/json${path}`, this.host.url)
     const payload = body ? new URLSearchParams(Object.entries(body).map(([k, v]) => [k, String(v)])).toString() : undefined
     const lib = url.protocol === 'http:' ? http : https
@@ -103,7 +104,7 @@ export class ProxmoxProvider implements HypervisorProvider {
                 rejectUnauthorized: !this.host.allowSelfSigned && !pinned,
                 checkServerIdentity: (_h: string, cert: PeerCertificate) => {
                   if (pinned && cert.fingerprint256.replace(/:/g, '').toUpperCase() !== pinned) {
-                    return new Error('Empreinte du certificat Proxmox différente de celle épinglée')
+                    return new Error(trMain('Empreinte du certificat Proxmox différente de celle épinglée'))
                   }
                   return undefined
                 }
@@ -116,7 +117,7 @@ export class ProxmoxProvider implements HypervisorProvider {
           res.on('end', () => {
             const text = Buffer.concat(chunks).toString('utf8')
             if ((res.statusCode ?? 500) >= 400) {
-              let msg = res.statusMessage ?? 'Erreur'
+              let msg = res.statusMessage ?? 'Error'
               try {
                 const j = JSON.parse(text)
                 if (j.errors) msg += ' : ' + Object.values(j.errors).join(', ')
@@ -130,12 +131,12 @@ export class ProxmoxProvider implements HypervisorProvider {
             try {
               resolve(JSON.parse(text).data as T)
             } catch {
-              reject(new AppError('PROXMOX', 'Réponse Proxmox invalide'))
+              reject(new AppError('PROXMOX', trMain('Réponse Proxmox invalide')))
             }
           })
         }
       )
-      req.on('timeout', () => req.destroy(new AppError('TIMEOUT', `Proxmox ${this.host.name} ne répond pas`)))
+      req.on('timeout', () => req.destroy(new AppError('TIMEOUT', trMain('Proxmox {name} ne répond pas', { name: this.host.name }))))
       req.on('error', (e) => reject(e instanceof AppError ? e : new AppError('NETWORK', e.message)))
       if (payload) req.write(payload)
       req.end()
@@ -251,14 +252,14 @@ export class ProxmoxProvider implements HypervisorProvider {
       hardware: {
         Sockets: String(cfg.sockets ?? 1),
         Cœurs: String(cfg.cores ?? ''),
-        'Type CPU': String(cfg.cpu ?? 'défaut'),
+        'Type CPU': String(cfg.cpu ?? trMain('défaut')),
         BIOS: String(cfg.bios ?? 'seabios'),
         Machine: String(cfg.machine ?? ''),
         'Contrôleur SCSI': String(cfg.scsihw ?? ''),
         'Agent invité': String(cfg.agent ?? '0'),
         Démarrage: String(cfg.boot ?? '')
       },
-      extra: { Nœud: node, VMID: vmid, Type: type === 'lxc' ? 'Conteneur LXC' : 'VM QEMU', 'Statut QMP': String(st.qmpstatus ?? '') }
+      extra: { Nœud: node, VMID: vmid, Type: type === 'lxc' ? trMain('Conteneur LXC') : trMain('VM QEMU'), 'Statut QMP': String(st.qmpstatus ?? '') }
     }
   }
 
@@ -284,7 +285,7 @@ export class ProxmoxProvider implements HypervisorProvider {
   }
 
   async osTypes(): Promise<OsTypeOption[]> {
-    return PROXMOX_OS
+    return PROXMOX_OS.map((o) => ({ ...o, label: trMain(o.label) }))
   }
 
   async options(): Promise<ProxmoxOptions> {
@@ -306,7 +307,7 @@ export class ProxmoxProvider implements HypervisorProvider {
   }
 
   async create(spec: VmCreateSpec): Promise<string> {
-    if (!spec.node || !spec.storage) throw new AppError('INVALID', 'Nœud et stockage requis pour Proxmox')
+    if (!spec.node || !spec.storage) throw new AppError('INVALID', trMain('Nœud et stockage requis pour Proxmox'))
     const vmid = await this.request<string | number>('GET', '/cluster/nextid')
     const body: Record<string, string | number> = {
       vmid,
@@ -357,7 +358,7 @@ export class ProxmoxProvider implements HypervisorProvider {
   async importVm(): Promise<void> {
     throw new AppError(
       'UNSUPPORTED',
-      'Import Proxmox : restaurez une sauvegarde vzdump depuis l’interface Proxmox ou importez le disque avec « qm importdisk ».'
+      trMain('Import Proxmox : restaurez une sauvegarde vzdump depuis l’interface Proxmox ou importez le disque avec « qm importdisk ».')
     )
   }
 
@@ -365,7 +366,7 @@ export class ProxmoxProvider implements HypervisorProvider {
     const { node, vmid } = this.split(id)
     const storage = path || 'local'
     await this.request('POST', `/nodes/${node}/vzdump`, { vmid, storage, mode: 'snapshot', compress: 'zstd' })
-    return `Sauvegarde vzdump lancée sur le stockage « ${storage} » du nœud ${node}`
+    return trMain('Sauvegarde vzdump lancée sur le stockage « {storage} » du nœud {node}', { storage, node })
   }
 
   async snapshots(id: string): Promise<Snapshot[]> {
@@ -413,18 +414,18 @@ export class ProxmoxProvider implements HypervisorProvider {
   async disk(op: DiskOperation): Promise<void> {
     if (op.op === 'resize') {
       const vmid = op.disk.attachedTo?.[0]?.replace('VM ', '')
-      if (!vmid || !op.disk.node) throw new AppError('INVALID', 'Disque non attaché : redimensionnement impossible')
+      if (!vmid || !op.disk.node) throw new AppError('INVALID', trMain('Disque non attaché : redimensionnement impossible'))
       const cfg = await this.request<Record<string, string>>('GET', `/nodes/${op.disk.node}/qemu/${vmid}/config`)
       const slot = Object.entries(cfg).find(([, v]) => String(v).startsWith(op.disk.path))?.[0]
-      if (!slot) throw new AppError('NOT_FOUND', 'Emplacement du disque introuvable dans la configuration')
+      if (!slot) throw new AppError('NOT_FOUND', trMain('Emplacement du disque introuvable dans la configuration'))
       await this.request('PUT', `/nodes/${op.disk.node}/qemu/${vmid}/resize`, { disk: slot, size: `${op.sizeGB}G` })
       return
     }
     if (op.op === 'delete') {
-      if (op.disk.attachedTo?.length) throw new AppError('IN_USE', 'Le disque est attaché à une machine virtuelle')
+      if (op.disk.attachedTo?.length) throw new AppError('IN_USE', trMain('Le disque est attaché à une machine virtuelle'))
       await this.request('DELETE', `/nodes/${op.disk.node}/storage/${op.disk.storage}/content/${encodeURIComponent(op.disk.path)}`)
       return
     }
-    throw new AppError('UNSUPPORTED', 'Opération non prise en charge pour Proxmox (utilisez l’interface Proxmox)')
+    throw new AppError('UNSUPPORTED', trMain('Opération non prise en charge pour Proxmox (utilisez l’interface Proxmox)'))
   }
 }

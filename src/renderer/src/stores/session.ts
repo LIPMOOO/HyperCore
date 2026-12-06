@@ -3,6 +3,7 @@ import { defaultWidgets, defaultWorkspaces, mergeSettings } from '@shared/defaul
 import type { AppNotification, ModuleId, NotificationLevel, Profile, Settings, Tab, WidgetInstance, Workspace } from '@shared/types'
 import { api } from '../lib/api'
 import { uid } from '../lib/util'
+import { translate } from '@shared/i18n'
 
 export interface Toast {
   id: string
@@ -100,7 +101,7 @@ export const useSession = create<SessionState>((set, get) => ({
     ])
     const merged = mergeSettings(settings ?? undefined)
     if (!settings) await api.store.set('settings', merged)
-    const list = ws?.list?.length ? ws.list : defaultWorkspaces()
+    const list = ws?.list?.length ? ws.list : defaultWorkspaces().map((w) => ({ ...w, name: translate(merged.language, w.name) }))
     set({
       profile,
       settings: merged,
@@ -127,7 +128,7 @@ export const useSession = create<SessionState>((set, get) => ({
   updateSettings(patch) {
     const next = typeof patch === 'function' ? patch(get().settings) : { ...get().settings, ...patch }
     set({ settings: next })
-    void api.store.set('settings', next).catch((e) => get().toast('error', 'Enregistrement impossible', (e as Error).message))
+    void api.store.set('settings', next).catch((e) => get().toast('error', translate(get().settings.language, 'Enregistrement impossible'), (e as Error).message))
   },
 
   setActiveWorkspace(id) {

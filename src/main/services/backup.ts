@@ -4,6 +4,7 @@ import type { BackupDestinationInfo, BackupInfo, RestoreResult } from '@shared/t
 import { decrypt } from './crypto'
 import { dirSize, exists } from './fsutil'
 import { AppError, type ProfileService } from './profiles'
+import { trMain } from '@shared/i18n'
 
 const PREFIX = 'hypercore-backup-'
 /** Dossiers du profil reconstruits automatiquement : ni sauvegardés, ni écrasés à la restauration. */
@@ -36,13 +37,13 @@ export class BackupService {
 
   private root(destination: string): string {
     const p = this.profiles.current()
-    if (!p) throw new AppError('LOCKED_SESSION', 'Aucun profil connecté')
-    if (!destination) throw new AppError('INVALID', 'Choisissez un dossier de destination')
+    if (!p) throw new AppError('LOCKED_SESSION', trMain('Aucun profil connecté'))
+    if (!destination) throw new AppError('INVALID', trMain('Choisissez un dossier de destination'))
     return join(destination, `HYPERCORE-${p.name.replace(/[^\w-]/g, '_')}`)
   }
 
   private path(destination: string, name: string): string {
-    if (!name.startsWith(PREFIX) || /[\\/]|\.\./.test(name)) throw new AppError('INVALID', 'Sauvegarde invalide')
+    if (!name.startsWith(PREFIX) || /[\\/]|\.\./.test(name)) throw new AppError('INVALID', trMain('Sauvegarde invalide'))
     return join(this.root(destination), name)
   }
 
@@ -127,14 +128,14 @@ export class BackupService {
    */
   async restore(destination: string, name: string): Promise<RestoreResult> {
     const src = this.path(destination, name)
-    if (!(await exists(src))) throw new AppError('NOT_FOUND', 'Sauvegarde introuvable')
+    if (!(await exists(src))) throw new AppError('NOT_FOUND', trMain('Sauvegarde introuvable'))
     return this.replaceProfileWith(src, true)
   }
 
   /** Revient à l'état d'avant la dernière restauration. */
   async undoRestore(): Promise<RestoreResult> {
     const aside = this.asideDir
-    if (!(await exists(aside))) throw new AppError('NOT_FOUND', 'Aucune restauration à annuler')
+    if (!(await exists(aside))) throw new AppError('NOT_FOUND', trMain('Aucune restauration à annuler'))
     const tmp = `${aside}.undo`
     await fs.rm(tmp, { recursive: true, force: true })
     await fs.rename(aside, tmp)

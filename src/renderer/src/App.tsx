@@ -9,6 +9,7 @@ import { usePlayer } from './stores/player'
 import { useVms } from './stores/vms'
 import { useNetwork } from './stores/network'
 import { startAutomations, stopAutomations } from './modules/automation/engine'
+import { tr } from './lib/i18n'
 
 function hexToRgb(hex: string): string {
   const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex)
@@ -24,6 +25,7 @@ function useThemeEffect(): void {
     el.dataset.glass = String(s.glass)
     el.dataset.anim = s.animations
     el.lang = s.language
+    api.window.language(s.language)
     el.style.setProperty('--accent', s.accent)
     el.style.setProperty('--accent-rgb', hexToRgb(s.accent))
     el.style.setProperty('--font-scale', String(s.fontScale))
@@ -103,7 +105,7 @@ export function App() {
     if (detachedTab) {
       return (
         <div className="login">
-          <div className="dim">Session verrouillée — fermez cette fenêtre.</div>
+          <div className="dim">{tr('Session verrouillée — fermez cette fenêtre.')}</div>
         </div>
       )
     }

@@ -16,6 +16,7 @@ import { SshService } from './services/ssh'
 import { hostMetrics } from './services/system'
 import { runMigrations, snapshotData } from './services/migrations'
 import { Updater, updatePrefsFile } from './services/updater'
+import { trMain, setLanguage } from '@shared/i18n'
 
 /* ------------------------------------------------------------------ */
 /* Initialisation                                                      */
@@ -67,13 +68,14 @@ function notify(level: 'info' | 'success' | 'warning' | 'error', title: string, 
 const monitor = new NetworkMonitor({
   status: (list) => broadcast('net:status', list),
   transition: (d, _from, to) => {
-    if (to === 'down') notify('error', 'Équipement injoignable', `${d.name} (${d.host}) ne répond plus`, 'network')
-    else if (to === 'up') notify('success', 'Équipement rétabli', `${d.name} (${d.host}) répond de nouveau`, 'network')
+    if (to === 'down') notify('error', trMain('Équipement injoignable'), trMain('{name} ({host}) ne répond plus', { name: d.name, host: d.host }), 'network')
+    else if (to === 'up') notify('success', trMain('Équipement rétabli'), trMain('{name} ({host}) répond de nouveau', { name: d.name, host: d.host }), 'network')
   }
 })
 
 async function applySettings(s: Settings): Promise<void> {
   settings = s
+  setLanguage(s.language)
   hv.configure(s)
   const net = await profiles.get<{ devices: NetDevice[]; links: NetLink[] }>('network', { devices: [], links: [] })
   monitor.configure(net.devices, s.network.monitorIntervalSec, s.network.monitoring)
@@ -88,13 +90,13 @@ async function runBackup(auto: boolean): Promise<BackupInfo> {
     s.backup.lastBackupAt = info.createdAt
     await profiles.set('settings', s)
     broadcast('backup:done', info)
-    if (auto) notify('success', 'Sauvegarde automatique', 'Le profil a été sauvegardé', 'backup')
+    if (auto) notify('success', trMain('Sauvegarde automatique'), trMain('Le profil a été sauvegardé'), 'backup')
     return info
   } catch (e) {
     if (auto) {
       // On repousse le prochain essai d'une heure pour ne pas réessayer toutes les 10 minutes.
       settings = { ...settings, backup: { ...settings.backup, lastBackupAt: Date.now() - Math.max(0, settings.backup.intervalHours - 1) * 3600_000 } }
-      notify('error', 'Sauvegarde automatique', (e as Error).message, 'backup')
+      notify('error', trMain('Sauvegarde automatique'), (e as Error).message, 'backup')
     }
     throw e
   }
@@ -142,9 +144,9 @@ function trustedSender(e: IpcMainInvokeEvent): boolean {
 
 function handle(channel: string, fn: (...args: any[]) => unknown, opts: { public?: boolean } = {}): void {
   ipcMain.handle(channel, async (e, ...args): Promise<IpcResult<unknown>> => {
-    if (!trustedSender(e)) return { ok: false, error: 'Origine non autorisée', code: 'FORBIDDEN' }
+    if (!trustedSender(e)) return { ok: false, error: trMain('Origine non autorisée'), code: 'FORBIDDEN' }
     try {
-      if (!opts.public && !profiles.current()) throw new AppError('LOCKED_SESSION', 'Session verrouillée')
+      if (!opts.public && !profiles.current()) throw new AppError('LOCKED_SESSION', trMain('Session verrouillée'))
       return { ok: true, data: await fn(...args) }
     } catch (err) {
       const ae = err as AppError
@@ -156,7 +158,7 @@ function handle(channel: string, fn: (...args: any[]) => unknown, opts: { public
 async function serverById(id: string): Promise<ServerEntry> {
   const list = await profiles.get<ServerEntry[]>('servers', [])
   const s = list.find((x) => x.id === id)
-  if (!s) throw new AppError('NOT_FOUND', 'Serveur introuvable')
+  if (!s) throw new AppError('NOT_FOUND', trMain('Serveur introuvable'))
   return s
 }
 
@@ -177,12 +179,12 @@ function registerIpc(): void {
   handle('store:get', (key: string, fallback: unknown) => profiles.get(profiles.assertKey(key), fallback))
   handle('store:set', (key: string, value: unknown) => profiles.set(profiles.assertKey(key), value))
   handle('vault:set', (name: string, value: string) => {
-    if (!SECRET_NAME.test(name)) throw new AppError('INVALID', 'Nom de secret invalide')
+    if (!SECRET_NAME.test(name)) throw new AppError('INVALID', trMain('Nom de secret invalide'))
     return profiles.setSecret(name, value)
   })
   handle('vault:has', (names: string[]) => profiles.hasSecrets(names.filter((n) => SECRET_NAME.test(n))))
   handle('vault:deletePrefix', (prefix: string) => {
-    if (!/^(server:[\w-]+:|proxmox:[\w-]+)$/.test(prefix)) throw new AppError('INVALID', 'Préfixe invalide')
+    if (!/^(server:[\w-]+:|proxmox:[\w-]+)$/.test(prefix)) throw new AppError('INVALID', trMain('Préfixe invalide'))
     return profiles.deleteSecretsWithPrefix(prefix)
   })
 
@@ -209,7 +211,7 @@ function registerIpc(): void {
   handle('ssh:open', async (serverId: string, cols: number, rows: number) => ssh.open(await serverById(serverId), cols, rows))
   handle('ssh:write', (id: string, data: string) => ssh.write(id, data))
   handle('ssh:resize', (id: string, cols: number, rows: number) => ssh.resize(id, cols, rows))
-  handle('ssh:close', (id: string) => ssh.close(id, 'Fermée par l’utilisateur'))
+  handle('ssh:close', (id: string) => ssh.close(id, trMain('Fermée par l’utilisateur')))
   handle('ssh:exec', async (serverId: string, command: string) => ssh.exec(await serverById(serverId), command))
   handle('ssh:trust', async (serverId: string, fingerprint: string) => {
     const s = await serverById(serverId)
@@ -240,7 +242,7 @@ function registerIpc(): void {
       case 'wol':
         return netTools.wakeOnLan(target)
       default:
-        throw new AppError('INVALID', 'Outil inconnu')
+        throw new AppError('INVALID', trMain('Outil inconnu'))
     }
   })
 
@@ -278,7 +280,7 @@ function registerIpc(): void {
   handle('backup:undo', async () => afterRestore(await backups.undoRestore()))
   handle('backup:open', async () => {
     const info = await backups.destinationInfo(settings.backup.destination)
-    if (!info.reachable) throw new AppError('NOT_FOUND', 'Destination inaccessible')
+    if (!info.reachable) throw new AppError('NOT_FOUND', trMain('Destination inaccessible'))
     await fs.mkdir(info.root, { recursive: true })
     const err = await shell.openPath(info.root)
     if (err) throw new AppError('OPEN', err)
@@ -308,7 +310,7 @@ function registerIpc(): void {
   handle(
     'shell:openExternal',
     (url: string) => {
-      if (!/^https?:\/\//i.test(url)) throw new AppError('INVALID', 'Lien non autorisé')
+      if (!/^https?:\/\//i.test(url)) throw new AppError('INVALID', trMain('Lien non autorisé'))
       return shell.openExternal(url)
     },
     { public: true }
@@ -319,6 +321,10 @@ function registerIpc(): void {
   const win = (e: IpcMainInvokeEvent): BrowserWindow | null => BrowserWindow.fromWebContents(e.sender)
   // Le garde « will-navigate » bloque toute navigation lancée par la page, y compris location.reload().
   ipcMain.on('window:reload', (e) => win(e)?.webContents.reload())
+  // Langue choisie sur l'écran de connexion, avant que les réglages du profil soient lus.
+  ipcMain.on('app:language', (e, lang: unknown) => {
+    if (trustedSender(e) && (lang === 'fr' || lang === 'en')) setLanguage(lang)
+  })
   ipcMain.on('window:minimize', (e) => win(e)?.minimize())
   ipcMain.on('window:maximize', (e) => {
     const w = win(e)

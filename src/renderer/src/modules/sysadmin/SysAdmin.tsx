@@ -110,7 +110,7 @@ function ServerForm({ initial, onClose, onSave }: { initial: ServerEntry; onClos
       </div>
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <Field label={t('Utilisateur')}>
-          <input className="input" value={s.username} onChange={(e) => set('username', e.target.value)} placeholder={s.os === 'windows' ? 'Administrateur' : 'root'} />
+          <input className="input" value={s.username} onChange={(e) => set('username', e.target.value)} placeholder={s.os === 'windows' ? t('Administrateur') : 'root'} />
         </Field>
         <Field label={t('Authentification')}>
           <select className="select" value={s.authMethod} onChange={(e) => set('authMethod', e.target.value as ServerEntry['authMethod'])}>

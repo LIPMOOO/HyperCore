@@ -6,6 +6,7 @@ import { useSession } from '../../stores/session'
 import { useVms } from '../../stores/vms'
 import { useNetwork } from '../../stores/network'
 import { usePlayer } from '../../stores/player'
+import { tr } from '../../lib/i18n'
 
 interface AutomationStore {
   list: Automation[]
@@ -45,20 +46,20 @@ async function execNode(a: Automation, node: AutoNode): Promise<'true' | 'false'
   switch (node.type) {
     case 'action.vm': {
       await api.hv.action(p.vmKey, p.action as VmAction)
-      L(`Machine ${p.vmName ?? p.vmKey} : ${p.action}`)
+      L(tr('Machine {vm} : {action}', { vm: p.vmName ?? p.vmKey, action: p.action }))
       void useVms.getState().refresh()
       return
     }
     case 'action.snapshot': {
       const name = interpolate(p.name || 'auto-{date}-{time}')
       await api.hv.snapshot(p.vmKey, 'take', name)
-      L(`Instantané « ${name} » créé`)
+      L(tr('Instantané « {name} » créé', { name }))
       return
     }
     case 'action.ssh': {
       const r = await api.ssh.exec(p.serverId, p.command)
-      L(`SSH (code ${r.code}) : ${(r.stdout || r.stderr).trim().slice(0, 300)}`)
-      if (r.code !== 0 && p.failOnError === 'true') throw new Error(`La commande a échoué (code ${r.code})`)
+      L(tr('SSH (code {code}) : {output}', { code: r.code ?? '?', output: (r.stdout || r.stderr).trim().slice(0, 300) }))
+      if (r.code !== 0 && p.failOnError === 'true') throw new Error(tr('La commande a échoué (code {code})', { code: r.code ?? '?' }))
       return
     }
     case 'action.notify':
@@ -100,23 +101,23 @@ export async function runAutomation(a: Automation, triggerId?: string): Promise<
   const st = useAutomations.getState()
   if (st.running[a.id]) return false
   useAutomations.setState({ running: { ...st.running, [a.id]: true } })
-  st.log(a.id, 'info', `▶ Exécution de « ${a.name} »`)
+  st.log(a.id, 'info', tr('▶ Exécution de « {name} »', { name: a.name }))
   let ok = true
   try {
     const starts = triggerId ? a.nodes.filter((n) => n.id === triggerId) : a.nodes.filter((n) => isTrigger(n.type))
     const walk = async (node: AutoNode, depth: number): Promise<void> => {
-      if (depth > 50) throw new Error('Profondeur maximale atteinte')
+      if (depth > 50) throw new Error(tr('Profondeur maximale atteinte'))
       useAutomations.setState((s) => ({ active: { ...s.active, [a.id]: node.id } }))
       const branch = isTrigger(node.type) ? undefined : await execNode(a, node)
-      if (branch) st.log(a.id, 'info', `Condition : ${branch === 'true' ? 'oui' : 'non'}`)
+      if (branch) st.log(a.id, 'info', branch === 'true' ? tr('Condition : oui') : tr('Condition : non'))
       for (const n of nextNodes(a, node.id, branch)) await walk(n, depth + 1)
     }
     for (const s of starts) await walk(s, 0)
-    st.log(a.id, 'info', `✔ « ${a.name} » terminé`)
+    st.log(a.id, 'info', tr('✔ « {name} » terminé', { name: a.name }))
   } catch (e) {
     ok = false
     st.log(a.id, 'error', `✖ ${(e as Error).message}`)
-    useSession.getState().notify('error', `Automatisation « ${a.name} »`, (e as Error).message, 'automation')
+    useSession.getState().notify('error', tr('Automatisation « {name} »', { name: a.name }), (e as Error).message, 'automation')
   } finally {
     const list = useAutomations.getState().list.map((x) => (x.id === a.id ? { ...x, lastRunAt: Date.now(), lastResult: ok ? ('ok' as const) : ('error' as const) } : x))
     useAutomations.getState().save(list)

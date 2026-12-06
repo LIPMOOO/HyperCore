@@ -45,6 +45,7 @@ import { attempt, useSession } from '../../stores/session'
 import { useNetwork } from '../../stores/network'
 import { Badge, Button, Callout, Empty, Field, IconButton, Modal, Segmented, Spinner } from '../../components/ui'
 import './network.css'
+import { N_ } from '@shared/i18n'
 
 export const DEVICE_ICONS: Record<NetDeviceType, typeof Router> = {
   router: Router,
@@ -63,19 +64,19 @@ export const DEVICE_ICONS: Record<NetDeviceType, typeof Router> = {
 }
 
 const TYPE_LABEL: Record<NetDeviceType, string> = {
-  router: 'Routeur',
-  switch: 'Switch',
+  router: N_('Routeur'),
+  switch: N_('Switch'),
   firewall: 'Pare-feu',
-  ap: 'Point d’accès',
-  server: 'Serveur',
-  pc: 'Poste fixe',
-  laptop: 'Portable',
-  printer: 'Imprimante',
+  ap: N_('Point d’accès'),
+  server: N_('Serveur'),
+  pc: N_('Poste fixe'),
+  laptop: N_('Portable'),
+  printer: N_('Imprimante'),
   nas: 'NAS',
-  iot: 'Objet connecté',
-  vm: 'Machine virtuelle',
+  iot: N_('Objet connecté'),
+  vm: N_('Machine virtuelle'),
   cloud: 'Internet / Cloud',
-  other: 'Autre'
+  other: N_('Autre')
 }
 
 type DeviceNodeData = { device: NetDevice; state: 'up' | 'down' | 'unknown'; latency?: number }
@@ -322,11 +323,11 @@ function ScanDialog({ onClose }: { onClose: () => void }) {
 }
 
 const TOOLS: { id: NetToolId; label: string; placeholder: string; needsTarget: boolean }[] = [
-  { id: 'ping', label: 'Ping', placeholder: '192.168.1.1', needsTarget: true },
-  { id: 'traceroute', label: 'Traceroute', placeholder: '1.1.1.1', needsTarget: true },
+  { id: 'ping', label: N_('Ping'), placeholder: '192.168.1.1', needsTarget: true },
+  { id: 'traceroute', label: N_('Traceroute'), placeholder: '1.1.1.1', needsTarget: true },
   { id: 'dns', label: 'DNS', placeholder: 'exemple.fr', needsTarget: true },
-  { id: 'ports', label: 'Ports', placeholder: '192.168.1.20', needsTarget: true },
-  { id: 'interfaces', label: 'Interfaces locales', placeholder: '', needsTarget: false },
+  { id: 'ports', label: N_('Ports'), placeholder: '192.168.1.20', needsTarget: true },
+  { id: 'interfaces', label: N_('Interfaces locales'), placeholder: '', needsTarget: false },
   { id: 'wol', label: 'Wake-on-LAN', placeholder: 'aa:bb:cc:dd:ee:ff', needsTarget: true }
 ]
 

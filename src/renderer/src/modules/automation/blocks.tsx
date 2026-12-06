@@ -19,6 +19,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import type { AutoNode, AutoNodeType, Automation } from '@shared/types'
+import { N_, type T } from '@shared/i18n'
 
 export type Category = 'trigger' | 'condition' | 'action'
 
@@ -52,251 +53,254 @@ export interface BlockDef {
   icon: LucideIcon
   fields: FieldDef[]
   defaults?: Record<string, string>
-  /** Résumé affiché sur le bloc (les libellés sont traduits par l'appelant via la clé renvoyée). */
-  summary: (p: Record<string, string>, ctx: BlockContext) => string
+  /** Résumé affiché sur le bloc, déjà traduit. */
+  summary: (p: Record<string, string>, ctx: BlockContext, t: T) => string
 }
 
 const DAYS = [
-  { value: '1', label: 'Lun' },
-  { value: '2', label: 'Mar' },
-  { value: '3', label: 'Mer' },
-  { value: '4', label: 'Jeu' },
-  { value: '5', label: 'Ven' },
-  { value: '6', label: 'Sam' },
-  { value: '0', label: 'Dim' }
+  { value: '1', label: N_('Lun') },
+  { value: '2', label: N_('Mar') },
+  { value: '3', label: N_('Mer') },
+  { value: '4', label: N_('Jeu') },
+  { value: '5', label: N_('Ven') },
+  { value: '6', label: N_('Sam') },
+  { value: '0', label: N_('Dim') }
 ]
 export const DAY_OPTIONS = DAYS
 
 export const VM_ACTIONS = [
-  { value: 'start', label: 'Démarrer' },
-  { value: 'shutdown', label: 'Arrêter proprement' },
-  { value: 'stop', label: 'Couper' },
-  { value: 'restart', label: 'Redémarrer' },
-  { value: 'pause', label: 'Mettre en pause' },
-  { value: 'resume', label: 'Reprendre' },
-  { value: 'save', label: 'Sauvegarder l’état' }
+  { value: 'start', label: N_('Démarrer') },
+  { value: 'shutdown', label: N_('Arrêter proprement') },
+  { value: 'stop', label: N_('Couper') },
+  { value: 'restart', label: N_('Redémarrer') },
+  { value: 'pause', label: N_('Mettre en pause') },
+  { value: 'resume', label: N_('Reprendre') },
+  { value: 'save', label: N_('Sauvegarder l’état') }
 ]
 
 const VM_STATES = [
-  { value: 'running', label: 'Démarrée' },
-  { value: 'stopped', label: 'Arrêtée' },
-  { value: 'paused', label: 'En pause' },
-  { value: 'saved', label: 'État sauvegardé' }
+  { value: 'running', label: N_('Démarrée') },
+  { value: 'stopped', label: N_('Arrêtée') },
+  { value: 'paused', label: N_('En pause') },
+  { value: 'saved', label: N_('État sauvegardé') }
 ]
 
-const daysLabel = (d?: string): string => {
+const daysLabel = (d: string | undefined, t: T): string => {
   const set = (d ?? '1,2,3,4,5,6,0').split(',').filter(Boolean)
-  if (set.length === 7) return 'tous les jours'
-  if (set.length === 5 && ['1', '2', '3', '4', '5'].every((x) => set.includes(x))) return 'du lundi au vendredi'
-  if (set.length === 2 && set.includes('6') && set.includes('0')) return 'le week-end'
+  if (set.length === 7) return t('tous les jours')
+  if (set.length === 5 && ['1', '2', '3', '4', '5'].every((x) => set.includes(x))) return t('du lundi au vendredi')
+  if (set.length === 2 && set.includes('6') && set.includes('0')) return t('le week-end')
   return DAYS.filter((x) => set.includes(x.value))
-    .map((x) => x.label)
+    .map((x) => t(x.label))
     .join(', ')
 }
 
-const opt = (list: { value: string; label: string }[], v?: string): string | undefined => list.find((x) => x.value === v)?.label
+const opt = (list: { value: string; label: string }[], v: string | undefined, t: T): string | undefined => {
+  const label = list.find((x) => x.value === v)?.label
+  return label && t(label)
+}
 
 export const BLOCKS: BlockDef[] = [
   /* Déclencheurs */
   {
     type: 'trigger.manual',
     category: 'trigger',
-    label: 'Manuel',
-    description: 'Lancé avec le bouton « Exécuter ».',
+    label: N_('Manuel'),
+    description: N_('Lancé avec le bouton « Exécuter ».'),
     icon: Hand,
     fields: [],
-    summary: () => 'Avec le bouton Exécuter'
+    summary: (_p, _c, t) => t('Avec le bouton Exécuter')
   },
   {
     type: 'trigger.schedule',
     category: 'trigger',
-    label: 'Planifié',
-    description: 'À une heure précise, certains jours.',
+    label: N_('Planifié'),
+    description: N_('À une heure précise, certains jours.'),
     icon: Clock,
     fields: [
-      { key: 'time', label: 'Heure', kind: 'time' },
-      { key: 'days', label: 'Jours', kind: 'days' }
+      { key: 'time', label: N_('Heure'), kind: 'time' },
+      { key: 'days', label: N_('Jours'), kind: 'days' }
     ],
     defaults: { time: '08:00', days: '1,2,3,4,5' },
-    summary: (p) => `${p.time || '--:--'}, ${daysLabel(p.days)}`
+    summary: (p, _c, t) => `${p.time || '--:--'}, ${daysLabel(p.days, t)}`
   },
   {
     type: 'trigger.interval',
     category: 'trigger',
-    label: 'Intervalle',
-    description: 'Régulièrement, toutes les N minutes.',
+    label: N_('Intervalle'),
+    description: N_('Régulièrement, toutes les N minutes.'),
     icon: Repeat,
-    fields: [{ key: 'minutes', label: 'Toutes les (minutes)', kind: 'number' }],
+    fields: [{ key: 'minutes', label: N_('Toutes les (minutes)'), kind: 'number' }],
     defaults: { minutes: '15' },
-    summary: (p) => `Toutes les ${p.minutes || '?'} min`
+    summary: (p, _c, t) => t('Toutes les {n} min', { n: p.minutes || '?' })
   },
   {
     type: 'trigger.startup',
     category: 'trigger',
-    label: 'Au démarrage',
-    description: 'À l’ouverture de session dans HYPERCORE.',
+    label: N_('Au démarrage'),
+    description: N_('À l’ouverture de session dans HYPERCORE.'),
     icon: Rocket,
     fields: [],
-    summary: () => 'À l’ouverture de session'
+    summary: (_p, _c, t) => t('À l’ouverture de session')
   },
   {
     type: 'trigger.networkDown',
     category: 'trigger',
-    label: 'Équipement injoignable',
-    description: 'Quand un équipement surveillé ne répond plus.',
+    label: N_('Équipement injoignable'),
+    description: N_('Quand un équipement surveillé ne répond plus.'),
     icon: WifiOff,
-    fields: [{ key: 'deviceId', label: 'Équipement', kind: 'deviceAny' }],
+    fields: [{ key: 'deviceId', label: N_('Équipement'), kind: 'deviceAny' }],
     defaults: { deviceId: 'any' },
-    summary: (p, c) => (p.deviceId && p.deviceId !== 'any' ? `${c.deviceName(p.deviceId) ?? '?'} ne répond plus` : 'N’importe quel équipement tombe')
+    summary: (p, c, t) => (p.deviceId && p.deviceId !== 'any' ? t('{name} ne répond plus', { name: c.deviceName(p.deviceId) ?? '?' }) : t('N’importe quel équipement tombe'))
   },
   {
     type: 'trigger.networkUp',
     category: 'trigger',
-    label: 'Équipement rétabli',
-    description: 'Quand un équipement répond de nouveau.',
+    label: N_('Équipement rétabli'),
+    description: N_('Quand un équipement répond de nouveau.'),
     icon: Wifi,
-    fields: [{ key: 'deviceId', label: 'Équipement', kind: 'deviceAny' }],
+    fields: [{ key: 'deviceId', label: N_('Équipement'), kind: 'deviceAny' }],
     defaults: { deviceId: 'any' },
-    summary: (p, c) => (p.deviceId && p.deviceId !== 'any' ? `${c.deviceName(p.deviceId) ?? '?'} répond de nouveau` : 'N’importe quel équipement revient')
+    summary: (p, c, t) => (p.deviceId && p.deviceId !== 'any' ? t('{name} répond de nouveau', { name: c.deviceName(p.deviceId) ?? '?' }) : t('N’importe quel équipement revient'))
   },
 
   /* Conditions */
   {
     type: 'condition.vmState',
     category: 'condition',
-    label: 'État d’une VM',
-    description: 'Continue par « oui » ou « non » selon l’état d’une machine.',
+    label: N_('État d’une VM'),
+    description: N_('Continue par « oui » ou « non » selon l’état d’une machine.'),
     icon: Boxes,
     fields: [
-      { key: 'vmKey', label: 'Machine virtuelle', kind: 'vm' },
-      { key: 'state', label: 'Est', kind: 'select', options: VM_STATES }
+      { key: 'vmKey', label: N_('Machine virtuelle'), kind: 'vm' },
+      { key: 'state', label: N_('Est'), kind: 'select', options: VM_STATES }
     ],
     defaults: { state: 'running' },
-    summary: (p, c) => `${c.vmName(p.vmKey) ?? 'VM ?'} est ${(opt(VM_STATES, p.state) ?? 'démarrée').toLowerCase()} ?`
+    summary: (p, c, t) => t('{vm} est {state} ?', { vm: c.vmName(p.vmKey) ?? t('VM ?'), state: (opt(VM_STATES, p.state, t) ?? t('Démarrée')).toLowerCase() })
   },
   {
     type: 'condition.deviceUp',
     category: 'condition',
-    label: 'Équipement en ligne',
-    description: 'Continue par « oui » si l’équipement répond.',
+    label: N_('Équipement en ligne'),
+    description: N_('Continue par « oui » si l’équipement répond.'),
     icon: Radar,
-    fields: [{ key: 'deviceId', label: 'Équipement', kind: 'device' }],
-    summary: (p, c) => `${c.deviceName(p.deviceId) ?? 'Équipement ?'} répond ?`
+    fields: [{ key: 'deviceId', label: N_('Équipement'), kind: 'device' }],
+    summary: (p, c, t) => t('{name} répond ?', { name: c.deviceName(p.deviceId) ?? t('Équipement ?') })
   },
 
   /* Actions */
   {
     type: 'action.vm',
     category: 'action',
-    label: 'Piloter une VM',
-    description: 'Démarrer, arrêter, redémarrer une machine virtuelle.',
+    label: N_('Piloter une VM'),
+    description: N_('Démarrer, arrêter, redémarrer une machine virtuelle.'),
     icon: Power,
     fields: [
-      { key: 'vmKey', label: 'Machine virtuelle', kind: 'vm' },
-      { key: 'action', label: 'Action', kind: 'select', options: VM_ACTIONS }
+      { key: 'vmKey', label: N_('Machine virtuelle'), kind: 'vm' },
+      { key: 'action', label: N_('Action'), kind: 'select', options: VM_ACTIONS }
     ],
     defaults: { action: 'start' },
-    summary: (p, c) => `${opt(VM_ACTIONS, p.action) ?? '?'} ${c.vmName(p.vmKey) ?? 'une VM'}`
+    summary: (p, c, t) => `${opt(VM_ACTIONS, p.action, t) ?? '?'} ${c.vmName(p.vmKey) ?? t('une VM')}`
   },
   {
     type: 'action.snapshot',
     category: 'action',
-    label: 'Instantané',
-    description: 'Prendre un instantané d’une machine virtuelle.',
+    label: N_('Instantané'),
+    description: N_('Prendre un instantané d’une machine virtuelle.'),
     icon: Camera,
     fields: [
-      { key: 'vmKey', label: 'Machine virtuelle', kind: 'vm' },
-      { key: 'name', label: 'Nom de l’instantané', kind: 'text', placeholder: 'auto-{date}-{time}', hint: '{date} et {time} sont remplacés au moment de l’exécution.' }
+      { key: 'vmKey', label: N_('Machine virtuelle'), kind: 'vm' },
+      { key: 'name', label: N_('Nom de l’instantané'), kind: 'text', placeholder: 'auto-{date}-{time}', hint: N_('{date} et {time} sont remplacés au moment de l’exécution.') }
     ],
-    defaults: { name: 'auto-{date}-{time}' },
-    summary: (p, c) => `${c.vmName(p.vmKey) ?? 'VM ?'} · ${p.name || 'auto-{date}-{time}'}`
+    defaults: { name: N_('auto-{date}-{time}') },
+    summary: (p, c, t) => `${c.vmName(p.vmKey) ?? t('VM ?')} · ${p.name || 'auto-{date}-{time}'}`
   },
   {
     type: 'action.ssh',
     category: 'action',
-    label: 'Commande SSH',
-    description: 'Exécuter une commande sur un serveur.',
+    label: N_('Commande SSH'),
+    description: N_('Exécuter une commande sur un serveur.'),
     icon: Terminal,
     fields: [
-      { key: 'serverId', label: 'Serveur', kind: 'server' },
-      { key: 'command', label: 'Commande', kind: 'textarea', placeholder: 'sudo apt update && sudo apt -y upgrade' },
-      { key: 'failOnError', label: 'Arrêter le scénario si la commande échoue', kind: 'toggle' }
+      { key: 'serverId', label: N_('Serveur'), kind: 'server' },
+      { key: 'command', label: N_('Commande'), kind: 'textarea', placeholder: N_('sudo apt update && sudo apt -y upgrade') },
+      { key: 'failOnError', label: N_('Arrêter le scénario si la commande échoue'), kind: 'toggle' }
     ],
-    summary: (p, c) => `${c.serverName(p.serverId) ?? 'Serveur ?'} : ${p.command ? p.command.split('\n')[0].slice(0, 40) : '…'}`
+    summary: (p, c, t) => `${c.serverName(p.serverId) ?? t('Serveur ?')} : ${p.command ? p.command.split('\n')[0].slice(0, 40) : '…'}`
   },
   {
     type: 'action.notify',
     category: 'action',
-    label: 'Notification',
-    description: 'Afficher une notification.',
+    label: N_('Notification'),
+    description: N_('Afficher une notification.'),
     icon: Bell,
     fields: [
       {
         key: 'level',
-        label: 'Type',
+        label: N_('Type'),
         kind: 'select',
         options: [
-          { value: 'info', label: 'Information' },
-          { value: 'success', label: 'Succès' },
-          { value: 'warning', label: 'Avertissement' },
-          { value: 'error', label: 'Erreur' }
+          { value: 'info', label: N_('Information') },
+          { value: 'success', label: N_('Succès') },
+          { value: 'warning', label: N_('Avertissement') },
+          { value: 'error', label: N_('Erreur') }
         ]
       },
-      { key: 'title', label: 'Titre', kind: 'text', placeholder: 'Nom du scénario par défaut' },
-      { key: 'message', label: 'Message', kind: 'textarea', hint: '{date} et {time} sont remplacés au moment de l’exécution.' }
+      { key: 'title', label: N_('Titre'), kind: 'text', placeholder: N_('Nom du scénario par défaut') },
+      { key: 'message', label: N_('Message'), kind: 'textarea', hint: N_('{date} et {time} sont remplacés au moment de l’exécution.') }
     ],
     defaults: { level: 'info' },
-    summary: (p) => p.title || p.message || 'Notification'
+    summary: (p, _c, t) => p.title || p.message || t('Notification')
   },
   {
     type: 'action.delay',
     category: 'action',
-    label: 'Attendre',
-    description: 'Faire une pause avant le bloc suivant.',
+    label: N_('Attendre'),
+    description: N_('Faire une pause avant le bloc suivant.'),
     icon: Timer,
-    fields: [{ key: 'seconds', label: 'Durée (secondes)', kind: 'number' }],
+    fields: [{ key: 'seconds', label: N_('Durée (secondes)'), kind: 'number' }],
     defaults: { seconds: '30' },
     summary: (p) => `${p.seconds || '?'} s`
   },
   {
     type: 'action.music',
     category: 'action',
-    label: 'Musique',
-    description: 'Lancer, mettre en pause ou appliquer une ambiance.',
+    label: N_('Musique'),
+    description: N_('Lancer, mettre en pause ou appliquer une ambiance.'),
     icon: Music2,
     fields: [
       {
         key: 'mode',
-        label: 'Action',
+        label: N_('Action'),
         kind: 'select',
         options: [
-          { value: 'play', label: 'Lecture' },
-          { value: 'pause', label: 'Pause' },
-          { value: 'ambiance', label: 'Appliquer une ambiance' }
+          { value: 'play', label: N_('Lecture') },
+          { value: 'pause', label: N_('Pause') },
+          { value: 'ambiance', label: N_('Appliquer une ambiance') }
         ]
       },
-      { key: 'ambianceId', label: 'Ambiance', kind: 'ambiance', when: (p) => p.mode === 'ambiance' }
+      { key: 'ambianceId', label: N_('Ambiance'), kind: 'ambiance', when: (p) => p.mode === 'ambiance' }
     ],
     defaults: { mode: 'play' },
-    summary: (p, c) => (p.mode === 'pause' ? 'Pause' : p.mode === 'ambiance' ? `Ambiance ${c.ambianceName(p.ambianceId) ?? '?'}` : 'Lecture')
+    summary: (p, c, t) => (p.mode === 'pause' ? t('Pause') : p.mode === 'ambiance' ? t('Ambiance {name}', { name: c.ambianceName(p.ambianceId) ?? '?' }) : t('Lecture'))
   },
   {
     type: 'action.wol',
     category: 'action',
-    label: 'Wake-on-LAN',
-    description: 'Réveiller une machine du réseau.',
+    label: N_('Wake-on-LAN'),
+    description: N_('Réveiller une machine du réseau.'),
     icon: Zap,
-    fields: [{ key: 'mac', label: 'Adresse MAC', kind: 'text', placeholder: '00:11:22:33:44:55' }],
-    summary: (p) => p.mac || 'MAC ?'
+    fields: [{ key: 'mac', label: N_('Adresse MAC'), kind: 'text', placeholder: '00:11:22:33:44:55' }],
+    summary: (p, _c, t) => p.mac || t('MAC ?')
   },
   {
     type: 'action.workspace',
     category: 'action',
-    label: 'Espace de travail',
-    description: 'Basculer vers un espace de travail.',
+    label: N_('Espace de travail'),
+    description: N_('Basculer vers un espace de travail.'),
     icon: LayoutGrid,
-    fields: [{ key: 'workspaceId', label: 'Espace de travail', kind: 'workspace' }],
-    summary: (p, c) => c.workspaceName(p.workspaceId) ?? 'Espace ?'
+    fields: [{ key: 'workspaceId', label: N_('Espace de travail'), kind: 'workspace' }],
+    summary: (p, c, t) => c.workspaceName(p.workspaceId) ?? t('Espace ?')
   }
 ]
 
@@ -311,7 +315,8 @@ export interface Template {
   id: string
   name: string
   description: string
-  build: (uid: () => string) => Pick<Automation, 'nodes' | 'edges'>
+  /** `t` traduit les textes par défaut écrits dans les blocs (titre et message des notifications). */
+  build: (uid: () => string, t: T) => Pick<Automation, 'nodes' | 'edges'>
 }
 
 const n = (id: string, type: AutoNodeType, x: number, y: number, params: Record<string, string> = {}): AutoNode => ({
@@ -325,18 +330,18 @@ const n = (id: string, type: AutoNodeType, x: number, y: number, params: Record<
 export const TEMPLATES: Template[] = [
   {
     id: 'blank',
-    name: 'Scénario vide',
-    description: 'Un déclencheur manuel, à compléter.',
+    name: N_('Scénario vide'),
+    description: N_('Un déclencheur manuel, à compléter.'),
     build: (uid) => ({ nodes: [n(uid(), 'trigger.manual', 80, 160)], edges: [] })
   },
   {
     id: 'lab-morning',
-    name: 'Démarrer mon lab le matin',
-    description: 'En semaine à 8 h : démarre une VM puis vous prévient.',
-    build: (uid) => {
+    name: N_('Démarrer mon lab le matin'),
+    description: N_('En semaine à 8 h : démarre une VM puis vous prévient.'),
+    build: (uid, t) => {
       const [a, b, c] = [uid(), uid(), uid()]
       return {
-        nodes: [n(a, 'trigger.schedule', 60, 140), n(b, 'action.vm', 360, 140, { action: 'start' }), n(c, 'action.notify', 660, 140, { level: 'success', title: 'Lab prêt', message: 'Votre machine a démarré à {time}.' })],
+        nodes: [n(a, 'trigger.schedule', 60, 140), n(b, 'action.vm', 360, 140, { action: 'start' }), n(c, 'action.notify', 660, 140, { level: 'success', title: t('Lab prêt'), message: t('Votre machine a démarré à {time}.') })],
         edges: [
           { id: uid(), source: a, target: b },
           { id: uid(), source: b, target: c }
@@ -346,16 +351,16 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: 'nightly-snapshot',
-    name: 'Instantané chaque soir',
-    description: 'À 22 h, si la VM tourne, prend un instantané daté.',
-    build: (uid) => {
+    name: N_('Instantané chaque soir'),
+    description: N_('À 22 h, si la VM tourne, prend un instantané daté.'),
+    build: (uid, t) => {
       const [a, b, c, d] = [uid(), uid(), uid(), uid()]
       return {
         nodes: [
           n(a, 'trigger.schedule', 40, 160, { time: '22:00', days: '1,2,3,4,5,6,0' }),
           n(b, 'condition.vmState', 330, 160),
           n(c, 'action.snapshot', 640, 70),
-          n(d, 'action.notify', 640, 270, { level: 'info', title: 'Instantané ignoré', message: 'La VM était arrêtée.' })
+          n(d, 'action.notify', 640, 270, { level: 'info', title: t('Instantané ignoré'), message: t('La VM était arrêtée.') })
         ],
         edges: [
           { id: uid(), source: a, target: b },
@@ -367,20 +372,20 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: 'network-alert',
-    name: 'Alerte réseau',
-    description: 'Quand un équipement tombe : notification d’erreur.',
-    build: (uid) => {
+    name: N_('Alerte réseau'),
+    description: N_('Quand un équipement tombe : notification d’erreur.'),
+    build: (uid, t) => {
       const [a, b] = [uid(), uid()]
       return {
-        nodes: [n(a, 'trigger.networkDown', 80, 160), n(b, 'action.notify', 400, 160, { level: 'error', title: 'Panne réseau', message: 'Un équipement ne répond plus ({time}).' })],
+        nodes: [n(a, 'trigger.networkDown', 80, 160), n(b, 'action.notify', 400, 160, { level: 'error', title: t('Panne réseau'), message: t('Un équipement ne répond plus ({time}).') })],
         edges: [{ id: uid(), source: a, target: b }]
       }
     }
   },
   {
     id: 'focus',
-    name: 'Mode concentration',
-    description: 'Bascule d’espace de travail et lance une ambiance.',
+    name: N_('Mode concentration'),
+    description: N_('Bascule d’espace de travail et lance une ambiance.'),
     build: (uid) => {
       const [a, b, c] = [uid(), uid(), uid()]
       return {

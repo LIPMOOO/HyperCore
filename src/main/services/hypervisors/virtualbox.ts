@@ -17,6 +17,7 @@ import { run, runOk } from '../exec'
 import { exists } from '../fsutil'
 import { AppError } from '../profiles'
 import { osFamily, vmKey, type HypervisorProvider } from './types'
+import { N_, trMain } from '@shared/i18n'
 
 /* ---------------- Analyse des sorties VBoxManage (exportées pour les tests) ---------------- */
 
@@ -96,11 +97,11 @@ export function parseMetrics(out: string): Record<string, number> {
 
 const NIC_TYPES: Record<string, string> = {
   nat: 'NAT',
-  bridged: 'Pont',
-  intnet: 'Réseau interne',
-  hostonly: 'Privé hôte',
-  natnetwork: 'Réseau NAT',
-  generic: 'Générique'
+  bridged: N_('Pont'),
+  intnet: N_('Réseau interne'),
+  hostonly: N_('Privé hôte'),
+  natnetwork: N_('Réseau NAT'),
+  generic: N_('Générique')
 }
 
 export class VirtualBoxProvider implements HypervisorProvider {
@@ -228,7 +229,7 @@ export class VirtualBoxProvider implements HypervisorProvider {
       const mac = info[`macaddress${i}`]
       nics.push({
         name: `Carte ${i}`,
-        type: NIC_TYPES[t] ?? t,
+        type: trMain(NIC_TYPES[t] ?? t),
         mac: mac ? mac.replace(/(..)(?!$)/g, '$1:') : undefined,
         ip: ips[i - 1]
       })
@@ -258,7 +259,7 @@ export class VirtualBoxProvider implements HypervisorProvider {
         Firmware: info.firmware ?? '',
         Chipset: info.chipset ?? '',
         'Carte graphique': info.graphicscontroller ?? '',
-        'Mémoire vidéo': info.vram ? `${info.vram} Mo` : '',
+        'Mémoire vidéo': info.vram ? trMain('{n} Mo', { n: info.vram }) : '',
         'Ordre de démarrage': [info.boot1, info.boot2, info.boot3].filter((x) => x && x !== 'none').join(', '),
         'Virtualisation imbriquée': info['nested-hw-virt'] ?? '',
         TPM: info.tpm_type ?? info['tpm-type'] ?? '',
@@ -269,7 +270,7 @@ export class VirtualBoxProvider implements HypervisorProvider {
         'Fichier de configuration': info.CfgFile ?? '',
         'Dossier des instantanés': info.SnapFldr ?? '',
         'Instantané courant': info.CurrentSnapshotName ?? '',
-        'Dernier changement d\u2019état': info.VMStateChangeTime ?? ''
+        'Dernier changement d’état': info.VMStateChangeTime ?? ''
       }
     }
   }
@@ -416,7 +417,7 @@ export class VirtualBoxProvider implements HypervisorProvider {
         await this.vbox(['modifymedium', 'disk', op.disk.id, '--compact'], 3_600_000)
         return
       case 'delete':
-        if (op.disk.attachedTo?.length) throw new AppError('IN_USE', 'Le disque est attaché à une machine virtuelle')
+        if (op.disk.attachedTo?.length) throw new AppError('IN_USE', trMain('Le disque est attaché à une machine virtuelle'))
         await this.vbox(['closemedium', 'disk', op.disk.id, '--delete'], 300_000)
         return
     }

@@ -108,7 +108,7 @@ export function CreateVmDialog({ onClose }: { onClose: () => void }) {
             <Field label={t('Nom')}>
               <input className="input" autoFocus value={spec.name} onChange={(e) => set('name', e.target.value)} placeholder="SRV-01" />
             </Field>
-            <Field label={t('Système d\u2019exploitation invité')}>
+            <Field label={t('Système d’exploitation invité')}>
               <select className="select" value={spec.osType} onChange={(e) => set('osType', e.target.value)}>
                 {!osTypes.length && <option>{t('Chargement…')}</option>}
                 {(['windows', 'linux', 'other'] as const).map(
@@ -204,7 +204,7 @@ export function CreateVmDialog({ onClose }: { onClose: () => void }) {
             </div>
           )}
           {src && src.provider !== 'proxmox' && (
-            <Field label={t('Dossier (facultatif)')} hint={t('Par défaut : dossier des machines de l\u2019hyperviseur.')}>
+            <Field label={t('Dossier (facultatif)')} hint={t('Par défaut : dossier des machines de l’hyperviseur.')}>
               <div className="row">
                 <input className="input" value={spec.folder ?? ''} onChange={(e) => set('folder', e.target.value || undefined)} />
                 <Button

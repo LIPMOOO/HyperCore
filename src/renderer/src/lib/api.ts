@@ -47,7 +47,7 @@ export class ApiError extends Error {
 
 async function call<T>(channel: string, ...args: unknown[]): Promise<T> {
   const res = (await window.hc.invoke(channel, ...args)) as IpcResult<T>
-  if (!res.ok) throw new ApiError(res.error ?? 'Erreur', res.code ?? 'ERROR')
+  if (!res.ok) throw new ApiError(res.error ?? 'Error', res.code ?? 'ERROR')
   return res.data as T
 }
 
@@ -169,6 +169,8 @@ export const api = {
   },
   window: {
     reload: () => window.hc.send('window:reload'),
+    /** Langue des messages produits par le processus principal. */
+    language: (lang: 'fr' | 'en') => window.hc.send('app:language', lang),
     minimize: () => window.hc.send('window:minimize'),
     maximize: () => window.hc.send('window:maximize'),
     close: () => window.hc.send('window:close'),

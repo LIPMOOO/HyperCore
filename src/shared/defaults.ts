@@ -1,4 +1,5 @@
 import type { Settings, Workspace, WidgetInstance } from './types'
+import { N_ } from './i18n'
 
 export function defaultSettings(lang: 'fr' | 'en' = 'fr'): Settings {
   return {
@@ -62,7 +63,7 @@ export function defaultWorkspaces(): Workspace[] {
   return [
     {
       id: 'ws-main',
-      name: 'Principal',
+      name: N_('Principal'),
       icon: 'LayoutDashboard',
       color: '#7c5cff',
       tabs: [{ id: 't-dash', module: 'dashboard' }],
@@ -71,7 +72,7 @@ export function defaultWorkspaces(): Workspace[] {
     },
     {
       id: 'ws-lab',
-      name: 'Lab',
+      name: N_('Lab'),
       icon: 'FlaskConical',
       color: '#22c3a6',
       tabs: [

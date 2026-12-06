@@ -1,5 +1,6 @@
 import { execFile, spawn } from 'node:child_process'
 import { AppError } from './profiles'
+import { trMain } from '@shared/i18n'
 
 export interface RunOptions {
   timeoutMs?: number
@@ -26,7 +27,7 @@ export function run(file: string, args: string[], opts: RunOptions = {}): Promis
           return
         }
         if (err && (err as { killed?: boolean }).killed) {
-          reject(new AppError('TIMEOUT', `Délai dépassé : ${file} ${args.slice(0, 2).join(' ')}`))
+          reject(new AppError('TIMEOUT', trMain('Délai dépassé : {cmd}', { cmd: `${file} ${args.slice(0, 2).join(' ')}` })))
           return
         }
         const code = err ? ((err as { code?: number }).code ?? 1) : 0
@@ -44,7 +45,7 @@ export async function runOk(file: string, args: string[], opts: RunOptions = {})
   const r = await run(file, args, opts)
   if (r.code !== 0) {
     const msg = (r.stderr || r.stdout).trim().split(/\r?\n/).filter(Boolean).slice(-3).join(' — ')
-    throw new AppError('COMMAND_FAILED', msg || `Échec de ${file} (code ${r.code})`)
+    throw new AppError('COMMAND_FAILED', msg || trMain('Échec de {file} (code {code})', { file, code: String(r.code) }))
   }
   return r.stdout
 }

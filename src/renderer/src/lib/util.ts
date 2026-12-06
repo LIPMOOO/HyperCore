@@ -1,8 +1,15 @@
 export const uid = (): string => crypto.randomUUID()
 
+/** Langue de l'interface, reflétée sur <html lang> par App (évite une dépendance au store). */
+export const isEnglish = (): boolean => typeof document !== 'undefined' && document.documentElement.lang === 'en'
+
+/** Unité « Go » ou « GB » selon la langue. */
+export const gbUnit = (): string => (isEnglish() ? 'GB' : 'Go')
+export const mbUnit = (): string => (isEnglish() ? 'MB' : 'Mo')
+
 export function formatBytes(n: number | undefined): string {
   if (n === undefined || isNaN(n)) return '—'
-  const u = ['o', 'Ko', 'Mo', 'Go', 'To']
+  const u = isEnglish() ? ['B', 'KB', 'MB', 'GB', 'TB'] : ['o', 'Ko', 'Mo', 'Go', 'To']
   let i = 0
   while (n >= 1024 && i < u.length - 1) {
     n /= 1024
@@ -13,7 +20,7 @@ export function formatBytes(n: number | undefined): string {
 
 export function formatMB(mb: number | undefined): string {
   if (mb === undefined) return '—'
-  return mb >= 1024 ? `${(mb / 1024).toFixed(mb % 1024 === 0 ? 0 : 1)} Go` : `${mb} Mo`
+  return mb >= 1024 ? `${(mb / 1024).toFixed(mb % 1024 === 0 ? 0 : 1)} ${gbUnit()}` : `${mb} ${mbUnit()}`
 }
 
 export function formatDuration(sec: number | undefined): string {
@@ -29,7 +36,7 @@ export function formatUptime(sec: number | undefined): string {
   const d = Math.floor(sec / 86400)
   const h = Math.floor((sec % 86400) / 3600)
   const m = Math.floor((sec % 3600) / 60)
-  return [d ? `${d} j` : '', h ? `${h} h` : '', `${m} min`].filter(Boolean).join(' ')
+  return [d ? `${d} ${isEnglish() ? 'd' : 'j'}` : '', h ? `${h} h` : '', `${m} min`].filter(Boolean).join(' ')
 }
 
 export function timeAgo(ts: number, lang: 'fr' | 'en'): string {

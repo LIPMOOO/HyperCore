@@ -37,7 +37,7 @@ import {
 import { automationIssues, isCondition, isTrigger, nodeIssues } from '@shared/automation'
 import type { AutoNodeType, Automation as AutomationDef, ServerEntry } from '@shared/types'
 import { api } from '../../lib/api'
-import { useLang, useT } from '../../lib/i18n'
+import { localeOf, N_, useLang, useT } from '../../lib/i18n'
 import type { ModuleProps } from '../../lib/modules'
 import { cx, timeAgo, uid } from '../../lib/util'
 import { useSession } from '../../stores/session'
@@ -57,7 +57,7 @@ const EditorCtx = createContext<{ automationId: string; ctx: BlockContext }>({
   ctx: { vmName: () => undefined, serverName: () => undefined, deviceName: () => undefined, ambianceName: () => undefined, workspaceName: () => undefined }
 })
 
-const CATEGORY_LABEL: Record<Category, string> = { trigger: 'Déclencheurs', condition: 'Conditions', action: 'Actions' }
+const CATEGORY_LABEL: Record<Category, string> = { trigger: N_('Déclencheurs'), condition: N_('Conditions'), action: N_('Actions') }
 
 /* ------------------------------------------------------------------ */
 /* Conversion scénario ⇄ graphe                                        */
@@ -101,7 +101,7 @@ const BlockNodeView = memo(function BlockNodeView({ id, data, selected }: NodePr
   const active = useAutomations((s) => s.active[automationId] === id)
   const def = blockDef(data.type)
   const Icon = def.icon
-  const issues = nodeIssues({ id, type: data.type, params: data.params, x: 0, y: 0 })
+  const issues = nodeIssues({ id, type: data.type, params: data.params, x: 0, y: 0 }, t)
   return (
     <div className={cx('au-node', def.category, selected && 'selected', active && 'active', issues.length > 0 && 'invalid')}>
       {def.category !== 'trigger' && <Handle type="target" position={Position.Left} className="au-handle" />}
@@ -109,12 +109,12 @@ const BlockNodeView = memo(function BlockNodeView({ id, data, selected }: NodePr
         <Icon size={14} />
         <span className="grow">{t(def.label)}</span>
         {issues.length > 0 && (
-          <span title={issues.map((i) => t(i)).join('\n')}>
+          <span title={issues.join('\n')}>
             <AlertTriangle size={13} className="au-warn" />
           </span>
         )}
       </div>
-      <div className="au-node-body">{t(def.summary(data.params, ctx))}</div>
+      <div className="au-node-body">{def.summary(data.params, ctx, t)}</div>
       {def.category === 'condition' ? (
         <>
           <Handle id="true" type="source" position={Position.Right} className="au-handle yes" style={{ top: '38%' }} />
@@ -166,7 +166,7 @@ export default function AutomationModule({ tab }: ModuleProps) {
 
   const create = (tplId: string, name: string): void => {
     const tpl = TEMPLATES.find((x) => x.id === tplId) ?? TEMPLATES[0]
-    const a: AutomationDef = { id: uid(), name, enabled: false, ...tpl.build(uid) }
+    const a: AutomationDef = { id: uid(), name, enabled: false, ...tpl.build(uid, t) }
     save([...useAutomations.getState().list, a])
     dirtyRef.current = false
     updateTab(tab.id, { params: { ...tab.params, id: a.id } })
@@ -320,7 +320,7 @@ function Editor({ automation, onDirty, onDuplicate }: { automation: AutomationDe
 
   const draft: AutomationDef = useMemo(() => ({ ...automation, name: name.trim() || automation.name, ...fromFlow(nodes, edges) }), [automation, name, nodes, edges])
   const dirty = signature(draft) !== signature(automation)
-  const issues = useMemo(() => automationIssues(draft), [draft])
+  const issues = useMemo(() => automationIssues(draft, t), [draft, t])
   useEffect(() => {
     onDirty(dirty)
   }, [dirty, onDirty])
@@ -473,7 +473,7 @@ function Editor({ automation, onDirty, onDuplicate }: { automation: AutomationDe
           <input className="au-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Nom du scénario')} />
           {dirty && <Badge tone="warning">{t('Non enregistré')}</Badge>}
           <div className="grow" />
-          <label className={cx('au-enable', issues.length > 0 && !automation.enabled && 'blocked')} title={issues.length ? issues.map((i) => t(i)).join('\n') : undefined}>
+          <label className={cx('au-enable', issues.length > 0 && !automation.enabled && 'blocked')} title={issues.length ? issues.join('\n') : undefined}>
             <Toggle value={automation.enabled} disabled={!automation.enabled && issues.length > 0} onChange={toggleEnabled} />
             <span>{automation.enabled ? t('Actif') : t('Inactif')}</span>
           </label>
@@ -539,7 +539,7 @@ function Editor({ automation, onDirty, onDuplicate }: { automation: AutomationDe
                   <div className="au-issues">
                     {issues.map((i) => (
                       <div key={i}>
-                        <AlertTriangle size={13} /> {t(i)}
+                        <AlertTriangle size={13} /> {i}
                       </div>
                     ))}
                   </div>
@@ -611,7 +611,7 @@ function BlockInspector({ node, servers, onChange, onRemove }: { node: BlockNode
   const def = blockDef(node.data.type)
   const Icon = def.icon
   const p = node.data.params
-  const issues = nodeIssues({ id: node.id, type: node.data.type, params: p, x: 0, y: 0 })
+  const issues = nodeIssues({ id: node.id, type: node.data.type, params: p, x: 0, y: 0 }, t)
   return (
     <div className="col" style={{ gap: 14 }}>
       <div className={cx('au-insp-head', def.category)}>
@@ -633,7 +633,7 @@ function BlockInspector({ node, servers, onChange, onRemove }: { node: BlockNode
         <div className="au-issues">
           {issues.map((i) => (
             <div key={i}>
-              <AlertTriangle size={13} /> {t(i)}
+              <AlertTriangle size={13} /> {i}
             </div>
           ))}
         </div>
@@ -746,6 +746,7 @@ const NO_LOGS: never[] = []
 
 function LogPanel({ automationId, open, onToggle }: { automationId: string; open: boolean; onToggle: () => void }) {
   const t = useT()
+  const lang = useLang()
   const all = useAutomations((s) => s.logs) ?? NO_LOGS
   const logs = useMemo(() => all.filter((l) => l.automationId === automationId).slice(0, 80), [all, automationId])
   return (
@@ -762,7 +763,7 @@ function LogPanel({ automationId, open, onToggle }: { automationId: string; open
           {logs.length ? (
             logs.map((l, i) => (
               <div key={`${l.at}-${i}`} className={cx('au-log', l.level)}>
-                <span className="faint">{new Date(l.at).toLocaleTimeString()}</span> {l.message}
+                <span className="faint">{new Date(l.at).toLocaleTimeString(localeOf(lang))}</span> {l.message}
               </div>
             ))
           ) : (

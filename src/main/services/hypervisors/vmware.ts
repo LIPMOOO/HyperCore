@@ -18,6 +18,7 @@ import { exists } from '../fsutil'
 import { hashId } from '../ids'
 import { AppError } from '../profiles'
 import { osFamily, vmKey, type HypervisorProvider } from './types'
+import { trMain } from '@shared/i18n'
 
 /* ---------------- Analyse des fichiers VMware (exportées pour les tests) ---------------- */
 
@@ -275,7 +276,7 @@ export class VmwareProvider implements HypervisorProvider {
     const root = spec.folder || join(homedir(), 'Documents', 'Virtual Machines')
     const dir = join(root, spec.name)
     const vmxPath = join(dir, `${spec.name}.vmx`)
-    if (await exists(vmxPath)) throw new AppError('EXISTS', 'Une machine portant ce nom existe déjà dans ce dossier')
+    if (await exists(vmxPath)) throw new AppError('EXISTS', trMain('Une machine portant ce nom existe déjà dans ce dossier'))
     await fs.mkdir(dir, { recursive: true })
     const vdisk = await this.findTool(this.opts.vdiskmanagerPath, 'vmware-vdiskmanager')
     await runOk(vdisk, ['-c', '-s', `${spec.diskGB}GB`, '-a', 'lsilogic', '-t', '0', join(dir, `${spec.name}.vmdk`)], { timeoutMs: 600_000 })
@@ -430,7 +431,7 @@ export class VmwareProvider implements HypervisorProvider {
         await exec(['-k', op.disk.path])
         return
       case 'delete':
-        if (op.disk.attachedTo?.length) throw new AppError('IN_USE', 'Le disque est attaché à une machine virtuelle')
+        if (op.disk.attachedTo?.length) throw new AppError('IN_USE', trMain('Le disque est attaché à une machine virtuelle'))
         await fs.rm(op.disk.path)
         return
     }

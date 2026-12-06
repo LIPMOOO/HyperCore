@@ -13,6 +13,7 @@ import type {
 } from '@shared/types'
 import { AppError } from '../profiles'
 import { osFamily, vmKey, type HypervisorProvider } from './types'
+import { trMain } from '@shared/i18n'
 
 interface DemoVm {
   id: string
@@ -51,7 +52,9 @@ const mac = (): string =>
 export class DemoProvider implements HypervisorProvider {
   readonly provider = 'demo' as const
   readonly sourceId = 'demo'
-  readonly label = 'Démo'
+  get label(): string {
+    return trMain('Démo')
+  }
   private vms: DemoVm[] = []
   private extraDisks: VirtualDisk[] = []
 
@@ -81,7 +84,7 @@ export class DemoProvider implements HypervisorProvider {
 
   private find(id: string): DemoVm {
     const vm = this.vms.find((v) => v.id === id)
-    if (!vm) throw new AppError('NOT_FOUND', 'Machine introuvable')
+    if (!vm) throw new AppError('NOT_FOUND', trMain('Machine introuvable'))
     return vm
   }
 
@@ -105,7 +108,7 @@ export class DemoProvider implements HypervisorProvider {
   }
 
   async status(): Promise<ProviderStatus> {
-    return { provider: 'demo', sourceId: 'demo', label: this.label, available: true, version: 'Simulation' }
+    return { provider: 'demo', sourceId: 'demo', label: this.label, available: true, version: trMain('Simulation') }
   }
 
   async list(): Promise<VmSummary[]> {
@@ -117,13 +120,13 @@ export class DemoProvider implements HypervisorProvider {
     const on = vm.state === 'running'
     return {
       ...this.sum(vm),
-      disks: [{ name: 'Disque système', path: `C:\\VMs\\${vm.name}\\disk0.vdi`, sizeGB: vm.diskGB, usedGB: Math.round(vm.diskGB * 0.42) }],
-      nics: [{ name: 'Carte 1', type: 'Privé hôte', mac: vm.mac, ip: on ? vm.ip : undefined }],
+      disks: [{ name: trMain('Disque système'), path: `C:\\VMs\\${vm.name}\\disk0.vdi`, sizeGB: vm.diskGB, usedGB: Math.round(vm.diskGB * 0.42) }],
+      nics: [{ name: trMain('Carte 1'), type: trMain('Privé hôte'), mac: vm.mac, ip: on ? vm.ip : undefined }],
       ips: on ? [vm.ip] : [],
       storageTotalGB: vm.diskGB,
       uptimeSec: on ? 3600 * 5 + 1234 : undefined,
       notes: vm.notes,
-      hardware: { Firmware: 'EFI', Chipset: 'ICH9', 'Carte graphique': 'VMSVGA', 'Mémoire vidéo': '128 Mo', TPM: vm.os.includes('11') ? '2.0' : 'aucun' },
+      hardware: { Firmware: 'EFI', Chipset: 'ICH9', 'Carte graphique': 'VMSVGA', 'Mémoire vidéo': trMain('{n} Mo', { n: 128 }), TPM: vm.os.includes('11') ? '2.0' : trMain('aucun') },
       extra: { Fournisseur: 'Simulation HYPERCORE', Instantanés: String(vm.snapshots.length) }
     }
   }
@@ -140,7 +143,7 @@ export class DemoProvider implements HypervisorProvider {
       resume: 'running',
       save: 'saved'
     }
-    if ((action === 'pause' || action === 'save') && vm.state !== 'running') throw new AppError('INVALID_STATE', 'La machine doit être démarrée')
+    if ((action === 'pause' || action === 'save') && vm.state !== 'running') throw new AppError('INVALID_STATE', trMain('La machine doit être démarrée'))
     vm.state = next[action]
   }
 
@@ -175,7 +178,7 @@ export class DemoProvider implements HypervisorProvider {
 
   async configure(id: string, patch: VmConfigPatch): Promise<void> {
     const vm = this.find(id)
-    if (vm.state === 'running' && (patch.cpuCount || patch.memoryMB)) throw new AppError('INVALID_STATE', 'Arrêtez la machine avant de modifier son matériel')
+    if (vm.state === 'running' && (patch.cpuCount || patch.memoryMB)) throw new AppError('INVALID_STATE', trMain('Arrêtez la machine avant de modifier son matériel'))
     Object.assign(vm, {
       ...(patch.name ? { name: patch.name } : {}),
       ...(patch.cpuCount ? { cpuCount: patch.cpuCount } : {}),
@@ -251,7 +254,7 @@ export class DemoProvider implements HypervisorProvider {
       return
     }
     if (op.op === 'delete') {
-      if (op.disk.attachedTo?.length) throw new AppError('IN_USE', 'Le disque est attaché à une machine virtuelle')
+      if (op.disk.attachedTo?.length) throw new AppError('IN_USE', trMain('Le disque est attaché à une machine virtuelle'))
       this.extraDisks = this.extraDisks.filter((d) => d.id !== op.disk.id)
       return
     }

@@ -19,6 +19,7 @@ import { ProxmoxProvider } from './proxmox'
 import { parseVmKey, vmKey, type HypervisorProvider } from './types'
 import { VirtualBoxProvider } from './virtualbox'
 import { VmwareProvider } from './vmware'
+import { trMain } from '@shared/i18n'
 
 export interface VmListResult {
   vms: VmSummary[]
@@ -75,7 +76,7 @@ export class HypervisorManager {
   }
 
   private async guarded<T>(key: string, fn: () => Promise<T>): Promise<T> {
-    if (this.busy.has(key)) throw new AppError('BUSY', 'Une opération est déjà en cours sur cette machine')
+    if (this.busy.has(key)) throw new AppError('BUSY', trMain('Une opération est déjà en cours sur cette machine'))
     this.busy.add(key)
     try {
       return await fn()
@@ -120,7 +121,7 @@ export class HypervisorManager {
   }
 
   async create(spec: VmCreateSpec): Promise<string> {
-    if (!/^[\w .()\-–]{1,64}$/u.test(spec.name)) throw new AppError('INVALID', 'Nom de machine invalide')
+    if (!/^[\w .()\-–]{1,64}$/u.test(spec.name)) throw new AppError('INVALID', trMain('Nom de machine invalide'))
     const p = this.source(spec.provider, spec.sourceId)
     const id = await p.create(spec)
     return vmKey(p.provider, p.sourceId, id)

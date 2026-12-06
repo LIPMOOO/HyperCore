@@ -22,7 +22,7 @@ import type { BackupDestinationInfo, BackupInfo, DiskOperation, HypervisorId, Vi
 import { api, type VmListResult } from '../../lib/api'
 import { useLang, useT } from '../../lib/i18n'
 import type { ModuleProps } from '../../lib/modules'
-import { cx, formatBytes, timeAgo } from '../../lib/util'
+import { cx, formatBytes, gbUnit, timeAgo } from '../../lib/util'
 import { attempt, attemptOk, useSession } from '../../stores/session'
 import { Badge, Button, Callout, Empty, Field, IconButton, Meter, Modal, SearchInput, Segmented, Spinner, Toggle } from '../../components/ui'
 import { PROVIDER_LABEL } from '../virtualization/VmDetail'
@@ -414,7 +414,7 @@ function CreateDiskDialog({ onClose, onCreate }: { onClose: () => void; onCreate
             <div className="row">
               <input className="range grow" type="range" min={1} max={1024} value={Math.min(size, 1024)} onChange={(e) => setSize(Number(e.target.value))} />
               <input className="input" type="number" min={1} max={16384} style={{ width: 100 }} value={size} onChange={(e) => setSize(Number(e.target.value))} />
-              <span className="small dim">Go</span>
+              <span className="small dim">{gbUnit()}</span>
             </div>
           </Field>
         </div>
