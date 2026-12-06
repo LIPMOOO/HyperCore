@@ -11,6 +11,8 @@ interface AutomationStore {
   list: Automation[]
   logs: AutomationLogEntry[]
   running: Record<string, boolean>
+  /** Bloc en cours d'exécution, par scénario (mis en évidence dans l'éditeur). */
+  active: Record<string, string | null>
   loaded: boolean
   load(): Promise<void>
   save(list: Automation[]): void
@@ -21,6 +23,7 @@ export const useAutomations = create<AutomationStore>((set, get) => ({
   list: [],
   logs: [],
   running: {},
+  active: {},
   loaded: false,
   async load() {
     set({ list: await api.store.get<Automation[]>('automations', []), loaded: true })
@@ -103,7 +106,9 @@ export async function runAutomation(a: Automation, triggerId?: string): Promise<
     const starts = triggerId ? a.nodes.filter((n) => n.id === triggerId) : a.nodes.filter((n) => isTrigger(n.type))
     const walk = async (node: AutoNode, depth: number): Promise<void> => {
       if (depth > 50) throw new Error('Profondeur maximale atteinte')
+      useAutomations.setState((s) => ({ active: { ...s.active, [a.id]: node.id } }))
       const branch = isTrigger(node.type) ? undefined : await execNode(a, node)
+      if (branch) st.log(a.id, 'info', `Condition : ${branch === 'true' ? 'oui' : 'non'}`)
       for (const n of nextNodes(a, node.id, branch)) await walk(n, depth + 1)
     }
     for (const s of starts) await walk(s, 0)
@@ -115,7 +120,7 @@ export async function runAutomation(a: Automation, triggerId?: string): Promise<
   } finally {
     const list = useAutomations.getState().list.map((x) => (x.id === a.id ? { ...x, lastRunAt: Date.now(), lastResult: ok ? ('ok' as const) : ('error' as const) } : x))
     useAutomations.getState().save(list)
-    useAutomations.setState({ running: { ...useAutomations.getState().running, [a.id]: false } })
+    useAutomations.setState((s) => ({ running: { ...s.running, [a.id]: false }, active: { ...s.active, [a.id]: null } }))
   }
   return ok
 }
@@ -145,7 +150,8 @@ export async function startAutomations(): Promise<void> {
             void runAutomation(a, n.id)
           }
         }
-        if (n.type === 'trigger.schedule' && now.getSeconds() < 15 && scheduleMatches(n.params, now)) {
+        // La clé par minute évite un double déclenchement ; pas de fenêtre de secondes, qu'un minuteur ralenti pourrait manquer.
+        if (n.type === 'trigger.schedule' && scheduleMatches(n.params, now)) {
           const key = `${a.id}:${n.id}:${now.getHours()}:${now.getMinutes()}`
           if (!lastInterval.has(key)) {
             lastInterval.set(key, Date.now())

@@ -112,7 +112,7 @@ Tout reste sur votre machine : pas de compte en ligne, pas de télémétrie.
 
 ### ⚙️ Outils & personnalisation
 - **Tableau de bord** à widgets : CPU, RAM, VM actives, état des VM, lecteur…
-- **Automatisations visuelles** : déclencheurs, conditions et actions reliés à la souris
+- **Automatisations visuelles** : 16 blocs (déclencheurs, conditions oui/non, actions) à glisser et relier, modèles prêts à l'emploi, vérification avant activation et journal d'exécution en direct
 - **Disques virtuels** de tous les hyperviseurs (créer, agrandir, cloner, compacter, repérer les disques orphelins)
 - **Sauvegardes** planifiées du profil, restauration en un clic et annulable
 - **6 thèmes**, couleur d'accent, effet verre, animations, taille du texte
@@ -301,7 +301,7 @@ Le workflow **Release** vérifie que le tag correspond à la version de `package
 - [x] Module Musique (bibliothèque, webradios, ambiances, grand visualiseur)
 - [x] Module Academy : 12 cours (4 domaines × 3 niveaux), 12 labs vérifiés par SSH, PDF, notes, révisions
 - [x] Stockage & sauvegardes : disques virtuels (créer, agrandir, cloner, compacter), sauvegardes planifiées, restauration annulable
-- [ ] Éditeur visuel d'automatisations (le moteur est déjà en place)
+- [x] Éditeur visuel d'automatisations
 - [ ] Traduction anglaise complète
 
 ## 📄 Licence

@@ -51,3 +51,43 @@ export function interpolate(s: string, now = new Date()): string {
     .replace(/\{date\}/g, `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`)
     .replace(/\{time\}/g, `${pad(now.getHours())}h${pad(now.getMinutes())}`)
 }
+
+/** Paramètres indispensables à chaque type de bloc (clé → libellé). */
+export const REQUIRED_PARAMS: Partial<Record<AutoNodeType, Record<string, string>>> = {
+  'trigger.schedule': { time: 'Heure' },
+  'condition.vmState': { vmKey: 'Machine virtuelle' },
+  'condition.deviceUp': { deviceId: 'Équipement' },
+  'action.vm': { vmKey: 'Machine virtuelle', action: 'Action' },
+  'action.snapshot': { vmKey: 'Machine virtuelle' },
+  'action.ssh': { serverId: 'Serveur', command: 'Commande' },
+  'action.wol': { mac: 'Adresse MAC' },
+  'action.workspace': { workspaceId: 'Espace de travail' }
+}
+
+const MAC = /^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** Problèmes de configuration d'un bloc (paramètres manquants ou invalides). */
+export function nodeIssues(n: AutoNode): string[] {
+  const p = n.params
+  const issues = Object.entries(REQUIRED_PARAMS[n.type] ?? {})
+    .filter(([k]) => !(p[k] ?? '').trim())
+    .map(([, label]) => `${label} à renseigner`)
+  if (n.type === 'trigger.schedule' && p.time && !TIME.test(p.time)) issues.push('Heure invalide (HH:MM)')
+  if (n.type === 'trigger.schedule' && p.days !== undefined && !p.days.split(',').some((d) => d.trim() !== '')) issues.push('Choisissez au moins un jour')
+  if (n.type === 'trigger.interval' && !(Number(p.minutes) >= 1)) issues.push('Intervalle d’au moins 1 minute')
+  if (n.type === 'action.delay' && !(Number(p.seconds) >= 1 && Number(p.seconds) <= 3600)) issues.push('Durée entre 1 et 3600 secondes')
+  if (n.type === 'action.wol' && p.mac && !MAC.test(p.mac.trim())) issues.push('Adresse MAC invalide')
+  if (n.type === 'action.music' && p.mode === 'ambiance' && !p.ambianceId) issues.push('Ambiance à choisir')
+  return issues
+}
+
+/** Validation complète : structure du scénario puis configuration de chaque bloc. */
+export function automationIssues(a: Automation): string[] {
+  const errors = validateAutomation(a)
+  const unreachable = a.nodes.filter((n) => !isTrigger(n.type) && !a.edges.some((e) => e.target === n.id))
+  if (unreachable.length) errors.push(`${unreachable.length} bloc(s) ne sont reliés à aucun déclencheur`)
+  const bad = a.nodes.filter((n) => nodeIssues(n).length)
+  if (bad.length) errors.push(`${bad.length} bloc(s) à configurer`)
+  return errors
+}
