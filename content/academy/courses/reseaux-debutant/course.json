@@ -1,0 +1,47 @@
+{
+  "id": "reseaux-debutant",
+  "domain": "networking",
+  "level": "beginner",
+  "title": "Les fondamentaux des réseaux",
+  "summary": "Modèles OSI et TCP/IP, adressage IPv4 et outils de diagnostic indispensables.",
+  "durationMin": 80,
+  "tags": ["OSI", "TCP/IP", "IPv4", "ping", "traceroute", "DNS"],
+  "chapters": [
+    { "id": "modeles", "title": "Les modèles OSI et TCP/IP" },
+    { "id": "ipv4", "title": "L'adressage IPv4" },
+    { "id": "diagnostic", "title": "Les outils de diagnostic" }
+  ],
+  "resources": [
+    { "title": "RFC 1918 : adresses privées", "url": "https://www.rfc-editor.org/rfc/rfc1918" },
+    { "title": "Liste des ports TCP et UDP (IANA)", "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" },
+    { "title": "Wireshark : guide de l'utilisateur", "url": "https://www.wireshark.org/docs/wsug_html_chunked/" }
+  ],
+  "lab": {
+    "title": "Diagnostiquer la connectivité d'un serveur Linux",
+    "objectives": [
+      "Identifier l'adresse IP, le masque et la passerelle",
+      "Tester la passerelle et Internet",
+      "Vérifier la résolution DNS"
+    ],
+    "machines": [
+      { "role": "linux", "os": "linux", "minMemoryMB": 512, "description": "Une VM Linux (Debian, Ubuntu…) accessible en SSH." }
+    ],
+    "steps": [
+      {
+        "title": "Adresse et masque",
+        "instructions": "Affichez la configuration IPv4 et repérez l'adresse au format CIDR (`192.168.1.20/24`) :\n\n```bash\nip -4 addr show\n```",
+        "check": { "type": "ssh-command", "machine": "linux", "command": "ip -4 -o addr show scope global", "expect": "inet \\d+\\.\\d+\\.\\d+\\.\\d+/\\d+" }
+      },
+      {
+        "title": "Passerelle par défaut",
+        "instructions": "La route par défaut indique la passerelle :\n\n```bash\nip route show default\nping -c 3 $(ip route show default | awk '{print $3}')\n```",
+        "check": { "type": "ssh-command", "machine": "linux", "command": "ping -c 2 -W 2 $(ip route show default | awk '{print $3; exit}')", "expect": "(?i)\\b0% packet loss" }
+      },
+      {
+        "title": "Résolution DNS",
+        "instructions": "Vérifiez que le serveur résout un nom public :\n\n```bash\ncat /etc/resolv.conf\ngetent hosts debian.org\n```",
+        "check": { "type": "ssh-command", "machine": "linux", "command": "getent hosts debian.org", "expect": "\\d+\\.\\d+\\.\\d+\\.\\d+|[0-9a-f:]{6,}" }
+      }
+    ]
+  }
+}

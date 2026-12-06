@@ -1,0 +1,48 @@
+{
+  "id": "reseaux-avance",
+  "domain": "networking",
+  "level": "advanced",
+  "title": "Services réseau, filtrage et supervision",
+  "summary": "DNS et DHCP sous Linux, pare-feu nftables, VPN WireGuard et supervision SNMP d'une infrastructure.",
+  "durationMin": 135,
+  "tags": ["DNS", "DHCP", "nftables", "pare-feu", "WireGuard", "VPN", "SNMP"],
+  "chapters": [
+    { "id": "services", "title": "Services d'infrastructure sous Linux" },
+    { "id": "pare-feu", "title": "Filtrer avec nftables" },
+    { "id": "vpn-supervision", "title": "VPN et supervision" }
+  ],
+  "resources": [
+    { "title": "Wiki nftables", "url": "https://wiki.nftables.org/" },
+    { "title": "WireGuard : démarrage rapide", "url": "https://www.wireguard.com/quickstart/" },
+    { "title": "dnsmasq", "url": "https://thekelleys.org.uk/dnsmasq/doc.html" },
+    { "title": "Net-SNMP", "url": "http://www.net-snmp.org/docs/" }
+  ],
+  "lab": {
+    "title": "Un pare-feu nftables pour un serveur",
+    "objectives": [
+      "Créer une table et une chaîne d'entrée avec une politique par défaut",
+      "Autoriser SSH et le ping, et accepter les connexions établies",
+      "Vérifier le jeu de règles"
+    ],
+    "machines": [
+      { "role": "serveur", "os": "linux", "minMemoryMB": 512, "description": "VM Linux avec nftables et sudo sans mot de passe. Gardez la console de l'hyperviseur ouverte en cas d'erreur de règle." }
+    ],
+    "steps": [
+      {
+        "title": "Table et chaîne",
+        "instructions": "La politique reste **accept** pour l'instant, afin de ne pas couper votre session :\n\n```bash\nsudo nft add table inet hc\nsudo nft add chain inet hc entree '{ type filter hook input priority 0; policy accept; }'\n```",
+        "check": { "type": "ssh-command", "machine": "serveur", "command": "sudo nft list chain inet hc entree", "expect": "hook input" }
+      },
+      {
+        "title": "Règles d'autorisation",
+        "instructions": "```bash\nsudo nft add rule inet hc entree ct state established,related accept\nsudo nft add rule inet hc entree iif lo accept\nsudo nft add rule inet hc entree tcp dport 22 accept\nsudo nft add rule inet hc entree icmp type echo-request limit rate 5/second accept\n```",
+        "check": { "type": "ssh-command", "machine": "serveur", "command": "sudo nft list chain inet hc entree", "expect": "tcp dport 22 accept" }
+      },
+      {
+        "title": "Politique par défaut : drop",
+        "instructions": "Basculez enfin la politique. Votre session SSH reste ouverte grâce à la règle `established` :\n\n```bash\nsudo nft chain inet hc entree '{ policy drop; }'\n```",
+        "check": { "type": "ssh-command", "machine": "serveur", "command": "sudo nft list chain inet hc entree", "expect": "policy drop" }
+      }
+    ]
+  }
+}

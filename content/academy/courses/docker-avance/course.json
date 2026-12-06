@@ -1,0 +1,48 @@
+{
+  "id": "docker-avance",
+  "domain": "docker",
+  "level": "advanced",
+  "title": "Docker Compose et mise en production",
+  "summary": "Décrire une application multiconteneur avec Compose, sécuriser ses images et superviser ses services.",
+  "durationMin": 125,
+  "tags": ["Compose", "sécurité", "secrets", "proxy inverse", "supervision", "Kubernetes"],
+  "chapters": [
+    { "id": "compose", "title": "Docker Compose" },
+    { "id": "securite", "title": "Sécuriser images et conteneurs" },
+    { "id": "production", "title": "Exploitation et orchestration" }
+  ],
+  "resources": [
+    { "title": "Référence du fichier Compose", "url": "https://docs.docker.com/reference/compose-file/" },
+    { "title": "Sécurité du moteur Docker", "url": "https://docs.docker.com/engine/security/" },
+    { "title": "CIS Docker Benchmark", "url": "https://www.cisecurity.org/benchmark/docker" },
+    { "title": "Trivy : scanner de vulnérabilités", "url": "https://trivy.dev/" }
+  ],
+  "lab": {
+    "title": "Une pile web avec Compose",
+    "objectives": [
+      "Écrire un fichier compose.yaml à deux services",
+      "Démarrer la pile et vérifier la santé des services",
+      "Mettre à l'échelle le service web"
+    ],
+    "machines": [
+      { "role": "docker", "os": "linux", "minMemoryMB": 1024, "description": "La VM Docker, avec le plugin docker compose." }
+    ],
+    "steps": [
+      {
+        "title": "Le fichier compose.yaml",
+        "instructions": "```bash\nmkdir -p ~/hc-stack && cd ~/hc-stack\ncat > compose.yaml <<'YAML'\nname: hcstack\nservices:\n  web:\n    image: nginx:alpine\n    expose: [\"80\"]\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"-qO-\", \"http://localhost\"]\n      interval: 10s\n  redis:\n    image: redis:7-alpine\n    volumes: [redis-data:/data]\nvolumes:\n  redis-data:\nYAML\ndocker compose config --quiet && echo OK\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "cd ~/hc-stack && sudo docker compose config --services", "expect": "web[\\s\\S]*redis|redis[\\s\\S]*web" }
+      },
+      {
+        "title": "Démarrer la pile",
+        "instructions": "```bash\ndocker compose up -d\ndocker compose ps\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "cd ~/hc-stack && sudo docker compose ps --status running --services", "expect": "web" }
+      },
+      {
+        "title": "Trois instances web",
+        "instructions": "```bash\ndocker compose up -d --scale web=3\ndocker compose ps web\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "cd ~/hc-stack && sudo docker compose ps -q web | wc -l", "expect": "^\\s*3\\s*$" }
+      }
+    ]
+  }
+}

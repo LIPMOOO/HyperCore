@@ -1,0 +1,47 @@
+{
+  "id": "ad-debutant",
+  "domain": "windows-server-ad",
+  "level": "beginner",
+  "title": "Découvrir Windows Server et Active Directory",
+  "summary": "Rôles et fonctionnalités, concepts d'Active Directory et installation d'un premier contrôleur de domaine.",
+  "durationMin": 90,
+  "tags": ["Windows Server", "rôles", "AD DS", "domaine", "contrôleur de domaine"],
+  "chapters": [
+    { "id": "roles", "title": "Rôles et fonctionnalités de Windows Server" },
+    { "id": "concepts", "title": "Les concepts d'Active Directory" },
+    { "id": "premier-dc", "title": "Installer un premier contrôleur de domaine" }
+  ],
+  "resources": [
+    { "title": "Vue d'ensemble d'Active Directory Domain Services", "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview" },
+    { "title": "Installer AD DS avec PowerShell", "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-" },
+    { "title": "Windows Admin Center", "url": "https://learn.microsoft.com/fr-fr/windows-server/manage/windows-admin-center/overview" }
+  ],
+  "lab": {
+    "title": "Créer le domaine lab.local",
+    "objectives": [
+      "Donner une adresse IP fixe au futur contrôleur de domaine",
+      "Installer le rôle AD DS",
+      "Promouvoir le serveur et créer la forêt lab.local"
+    ],
+    "machines": [
+      { "role": "dc", "os": "windows-server", "minMemoryMB": 2048, "description": "Windows Server 2022 fraîchement installé, avec OpenSSH Server, nommé DC01." }
+    ],
+    "steps": [
+      {
+        "title": "Adresse IP fixe",
+        "instructions": "Un contrôleur de domaine doit avoir une IP fixe et être son propre serveur DNS. Adaptez l'interface et les adresses à votre réseau de lab :\n\n```powershell\n$if = (Get-NetAdapter | Where-Object Status -eq Up | Select-Object -First 1).Name\nNew-NetIPAddress -InterfaceAlias $if -IPAddress 192.168.56.10 -PrefixLength 24 -DefaultGateway 192.168.56.1\nSet-DnsClientServerAddress -InterfaceAlias $if -ServerAddresses 127.0.0.1\n```",
+        "check": { "type": "ssh-command", "machine": "dc", "command": "powershell -NoProfile -Command \"(Get-NetIPAddress -AddressFamily IPv4 | Where-Object PrefixOrigin -eq Manual).IPAddress\"", "expect": "\\d+\\.\\d+\\.\\d+\\.\\d+" }
+      },
+      {
+        "title": "Installer le rôle AD DS",
+        "instructions": "```powershell\nInstall-WindowsFeature AD-Domain-Services -IncludeManagementTools\n```",
+        "check": { "type": "ssh-command", "machine": "dc", "command": "powershell -NoProfile -Command \"(Get-WindowsFeature AD-Domain-Services).Installed\"", "expect": "True" }
+      },
+      {
+        "title": "Créer la forêt",
+        "instructions": "La promotion redémarre le serveur. Reconnectez-vous ensuite avec `LAB\\Administrateur`.\n\n```powershell\nInstall-ADDSForest -DomainName 'lab.local' -DomainNetbiosName 'LAB' -InstallDns -SafeModeAdministratorPassword (Read-Host -AsSecureString 'Mot de passe DSRM') -Force\n```",
+        "check": { "type": "ssh-command", "machine": "dc", "command": "powershell -NoProfile -Command \"(Get-ADDomain).DNSRoot\"", "expect": "lab\\.local" }
+      }
+    ]
+  }
+}

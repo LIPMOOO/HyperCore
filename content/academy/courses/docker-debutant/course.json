@@ -1,0 +1,47 @@
+{
+  "id": "docker-debutant",
+  "domain": "docker",
+  "level": "beginner",
+  "title": "Premiers pas avec Docker",
+  "summary": "Comprendre les conteneurs, installer Docker et lancer ses premiers services.",
+  "durationMin": 70,
+  "tags": ["conteneurs", "installation", "docker run", "images"],
+  "chapters": [
+    { "id": "conteneurs", "title": "Conteneurs et machines virtuelles" },
+    { "id": "installation", "title": "Installer Docker" },
+    { "id": "premiers-conteneurs", "title": "Vos premiers conteneurs" }
+  ],
+  "resources": [
+    { "title": "Documentation Docker", "url": "https://docs.docker.com/" },
+    { "title": "Installer Docker Engine sur Debian", "url": "https://docs.docker.com/engine/install/debian/" },
+    { "title": "Docker Hub", "url": "https://hub.docker.com/" }
+  ],
+  "lab": {
+    "title": "Un serveur web en conteneur",
+    "objectives": [
+      "Installer Docker Engine sur une VM Linux",
+      "Lancer un conteneur nginx publié sur le port 8080",
+      "Vérifier qu'il répond"
+    ],
+    "machines": [
+      { "role": "docker", "os": "linux", "minMemoryMB": 1024, "description": "VM Debian ou Ubuntu avec sudo sans mot de passe (ou un utilisateur du groupe docker)." }
+    ],
+    "steps": [
+      {
+        "title": "Installer Docker",
+        "instructions": "Le script officiel convient très bien à un lab :\n\n```bash\ncurl -fsSL https://get.docker.com | sudo sh\nsudo usermod -aG docker $USER   # reconnectez-vous ensuite\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "sudo docker version --format '{{.Server.Version}}'", "expect": "^\\d+\\." }
+      },
+      {
+        "title": "Lancer nginx",
+        "instructions": "```bash\ndocker run -d --name hc-web -p 8080:80 --restart unless-stopped nginx:alpine\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "sudo docker ps --filter name=hc-web --format '{{.Status}}'", "expect": "^Up" }
+      },
+      {
+        "title": "Tester le site",
+        "instructions": "```bash\ncurl -s http://localhost:8080 | head -5\n```\n\nDepuis votre poste, ouvrez `http://<ip-de-la-vm>:8080`.",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "curl -s http://localhost:8080", "expect": "(?i)welcome to nginx" }
+      }
+    ]
+  }
+}

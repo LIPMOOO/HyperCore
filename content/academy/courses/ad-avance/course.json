@@ -1,0 +1,48 @@
+{
+  "id": "ad-avance",
+  "domain": "windows-server-ad",
+  "level": "advanced",
+  "title": "DNS, DHCP, sites et continuité d'Active Directory",
+  "summary": "Services d'infrastructure, topologie multisite, réplication, sauvegarde et reprise d'un domaine.",
+  "durationMin": 140,
+  "tags": ["DNS", "DHCP", "sites", "réplication", "FSMO", "sauvegarde", "corbeille AD"],
+  "chapters": [
+    { "id": "dns-dhcp", "title": "DNS et DHCP intégrés à AD" },
+    { "id": "sites-replication", "title": "Sites et réplication" },
+    { "id": "continuite", "title": "Sauvegarde, restauration et rôles FSMO" }
+  ],
+  "resources": [
+    { "title": "Serveur DNS (Windows Server)", "url": "https://learn.microsoft.com/fr-fr/windows-server/networking/dns/dns-top" },
+    { "title": "DHCP : basculement", "url": "https://learn.microsoft.com/fr-fr/windows-server/networking/technologies/dhcp/dhcp-failover" },
+    { "title": "Corbeille Active Directory", "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/get-started/adac/advanced-ad-ds-management-using-active-directory-administrative-center--level-200-" },
+    { "title": "repadmin", "url": "https://learn.microsoft.com/fr-fr/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc770963(v=ws.11)" }
+  ],
+  "lab": {
+    "title": "Services d'infrastructure du domaine",
+    "objectives": [
+      "Installer et autoriser un serveur DHCP dans AD",
+      "Créer une étendue avec ses options",
+      "Activer la corbeille Active Directory"
+    ],
+    "machines": [
+      { "role": "dc", "os": "windows-server", "minMemoryMB": 2048, "description": "Le contrôleur de domaine lab.local." }
+    ],
+    "steps": [
+      {
+        "title": "Installer et autoriser DHCP",
+        "instructions": "```powershell\nInstall-WindowsFeature DHCP -IncludeManagementTools\nAdd-DhcpServerInDC -DnsName (\"$env:COMPUTERNAME.\" + (Get-ADDomain).DNSRoot)\n```",
+        "check": { "type": "ssh-command", "machine": "dc", "command": "powershell -NoProfile -Command \"(Get-DhcpServerInDC).DnsName\"", "expect": "(?i)\\." }
+      },
+      {
+        "title": "Créer l'étendue du lab",
+        "instructions": "Adaptez les adresses à votre réseau de lab :\n\n```powershell\nAdd-DhcpServerv4Scope -Name 'LAB' -StartRange 192.168.56.100 -EndRange 192.168.56.199 -SubnetMask 255.255.255.0 -LeaseDuration 8:00:00\nSet-DhcpServerv4OptionValue -ScopeId 192.168.56.0 -Router 192.168.56.1 -DnsServer 192.168.56.10 -DnsDomain lab.local\n```",
+        "check": { "type": "ssh-command", "machine": "dc", "command": "powershell -NoProfile -Command \"(Get-DhcpServerv4Scope).Name\"", "expect": "LAB" }
+      },
+      {
+        "title": "Activer la corbeille AD",
+        "instructions": "Cette action est **irréversible**, mais sans risque :\n\n```powershell\nEnable-ADOptionalFeature 'Recycle Bin Feature' -Scope ForestOrConfigurationSet -Target (Get-ADDomain).DNSRoot -Confirm:$false\n```",
+        "check": { "type": "ssh-command", "machine": "dc", "command": "powershell -NoProfile -Command \"(Get-ADOptionalFeature -Filter 'Name -like ''Recycle*''').EnabledScopes.Count\"", "expect": "[1-9]" }
+      }
+    ]
+  }
+}

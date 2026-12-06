@@ -1,0 +1,48 @@
+{
+  "id": "docker-intermediaire",
+  "domain": "docker",
+  "level": "intermediate",
+  "title": "Images, volumes et réseaux Docker",
+  "summary": "Construire ses images avec un Dockerfile, persister les données et faire communiquer les conteneurs.",
+  "durationMin": 105,
+  "tags": ["Dockerfile", "build", "multi-stage", "volumes", "réseaux"],
+  "chapters": [
+    { "id": "dockerfile", "title": "Construire une image avec un Dockerfile" },
+    { "id": "volumes", "title": "Volumes et persistance" },
+    { "id": "reseaux", "title": "Les réseaux Docker" }
+  ],
+  "resources": [
+    { "title": "Référence du Dockerfile", "url": "https://docs.docker.com/reference/dockerfile/" },
+    { "title": "Bonnes pratiques de build", "url": "https://docs.docker.com/build/building/best-practices/" },
+    { "title": "Volumes", "url": "https://docs.docker.com/engine/storage/volumes/" },
+    { "title": "Réseaux", "url": "https://docs.docker.com/engine/network/" }
+  ],
+  "lab": {
+    "title": "Une image maison et un réseau dédié",
+    "objectives": [
+      "Écrire un Dockerfile et construire une image",
+      "Créer un réseau utilisateur",
+      "Faire communiquer deux conteneurs par leur nom"
+    ],
+    "machines": [
+      { "role": "docker", "os": "linux", "minMemoryMB": 1024, "description": "La VM Docker du cours précédent." }
+    ],
+    "steps": [
+      {
+        "title": "Construire l'image hc-hello",
+        "instructions": "```bash\nmkdir -p ~/hc-hello && cd ~/hc-hello\ncat > index.html <<'HTML'\n<h1>Bonjour depuis HYPERCORE</h1>\nHTML\ncat > Dockerfile <<'DOCKER'\nFROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/index.html\nDOCKER\ndocker build -t hc-hello:1.0 .\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "sudo docker image ls hc-hello --format '{{.Tag}}'", "expect": "1\\.0" }
+      },
+      {
+        "title": "Créer le réseau hc-net",
+        "instructions": "```bash\ndocker network create hc-net\ndocker run -d --name hello --network hc-net hc-hello:1.0\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "sudo docker inspect hello --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'", "expect": "hc-net" }
+      },
+      {
+        "title": "Résolution par nom",
+        "instructions": "Depuis un conteneur jetable sur le même réseau, interrogez `hello` par son nom :\n\n```bash\ndocker run --rm --network hc-net alpine wget -qO- http://hello\n```",
+        "check": { "type": "ssh-command", "machine": "docker", "command": "sudo docker run --rm --network hc-net alpine wget -qO- http://hello", "expect": "HYPERCORE" }
+      }
+    ]
+  }
+}

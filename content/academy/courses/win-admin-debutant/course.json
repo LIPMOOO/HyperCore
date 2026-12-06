@@ -1,0 +1,47 @@
+{
+  "id": "win-admin-debutant",
+  "domain": "windows-admin",
+  "level": "beginner",
+  "title": "Prendre en main l'administration de Windows",
+  "summary": "Les outils d'administration, les comptes locaux et les premiers pas avec PowerShell.",
+  "durationMin": 75,
+  "tags": ["MMC", "comptes locaux", "UAC", "PowerShell"],
+  "chapters": [
+    { "id": "outils", "title": "Les outils d'administration" },
+    { "id": "comptes", "title": "Comptes et groupes locaux" },
+    { "id": "powershell", "title": "Premiers pas avec PowerShell" }
+  ],
+  "resources": [
+    { "title": "Documentation PowerShell (Microsoft Learn)", "url": "https://learn.microsoft.com/fr-fr/powershell/" },
+    { "title": "Comptes locaux Windows", "url": "https://learn.microsoft.com/fr-fr/windows/security/identity-protection/access-control/local-accounts" },
+    { "title": "Fonctionnement du contrôle de compte d'utilisateur", "url": "https://learn.microsoft.com/fr-fr/windows/security/application-security/application-control/user-account-control/how-it-works" }
+  ],
+  "lab": {
+    "title": "Créer et sécuriser un compte local",
+    "objectives": [
+      "Créer un compte local standard avec PowerShell",
+      "L'ajouter au groupe « Utilisateurs du Bureau à distance »",
+      "Vérifier la configuration à distance"
+    ],
+    "machines": [
+      { "role": "poste", "os": "windows", "minMemoryMB": 2048, "description": "Un poste Windows 10/11 avec le serveur OpenSSH activé (Paramètres › Fonctionnalités facultatives)." }
+    ],
+    "steps": [
+      {
+        "title": "Créer le compte hc-stagiaire",
+        "instructions": "Dans une console PowerShell **ouverte en administrateur** sur le poste :\n\n```powershell\n$mdp = Read-Host -AsSecureString 'Mot de passe'\nNew-LocalUser -Name 'hc-stagiaire' -Password $mdp -FullName 'Stagiaire HYPERCORE' -Description 'Compte de lab'\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "powershell -NoProfile -Command \"(Get-LocalUser -Name 'hc-stagiaire').Enabled\"", "expect": "True" }
+      },
+      {
+        "title": "Autoriser le Bureau à distance",
+        "instructions": "Ajoutez le compte au groupe des utilisateurs du Bureau à distance. Le nom du groupe dépend de la langue du système : utilisez son SID, identique partout.\n\n```powershell\n$g = Get-LocalGroup -SID 'S-1-5-32-555'\nAdd-LocalGroupMember -Group $g -Member 'hc-stagiaire'\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "powershell -NoProfile -Command \"Get-LocalGroupMember -SID S-1-5-32-555 | Select-Object -ExpandProperty Name\"", "expect": "hc-stagiaire" }
+      },
+      {
+        "title": "Forcer le changement du mot de passe",
+        "instructions": "Le stagiaire doit choisir son propre mot de passe à la première connexion :\n\n```powershell\nnet user hc-stagiaire /logonpasswordchg:yes\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "net user hc-stagiaire", "expect": "(?i)(password|mot de passe).*(expire|expir)" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "win-admin-intermediaire",
+  "domain": "windows-admin",
+  "level": "intermediate",
+  "title": "Services, stockage et tâches planifiées",
+  "summary": "Gérer les services, les disques et les permissions NTFS, puis automatiser avec le planificateur et diagnostiquer avec les journaux.",
+  "durationMin": 100,
+  "tags": ["services", "NTFS", "diskpart", "planificateur", "journaux"],
+  "chapters": [
+    { "id": "services", "title": "Les services Windows" },
+    { "id": "stockage", "title": "Disques, volumes et permissions NTFS" },
+    { "id": "taches-journaux", "title": "Tâches planifiées et journaux d'événements" }
+  ],
+  "resources": [
+    { "title": "Get-Service et la gestion des services", "url": "https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.management/get-service" },
+    { "title": "Module Storage (Get-Disk, New-Partition…)", "url": "https://learn.microsoft.com/fr-fr/powershell/module/storage/" },
+    { "title": "icacls : permissions NTFS", "url": "https://learn.microsoft.com/fr-fr/windows-server/administration/windows-commands/icacls" },
+    { "title": "Module ScheduledTasks", "url": "https://learn.microsoft.com/fr-fr/powershell/module/scheduledtasks/" }
+  ],
+  "lab": {
+    "title": "Partage de données et nettoyage automatique",
+    "objectives": [
+      "Créer un dossier de données avec des permissions NTFS précises",
+      "Planifier une tâche quotidienne de nettoyage",
+      "Contrôler le service du Planificateur"
+    ],
+    "machines": [
+      { "role": "poste", "os": "windows", "minMemoryMB": 2048, "description": "Un poste ou serveur Windows avec OpenSSH Server." }
+    ],
+    "steps": [
+      {
+        "title": "Créer le dossier C:\\Donnees",
+        "instructions": "Créez le dossier, puis coupez l'héritage en copiant les permissions existantes :\n\n```powershell\nNew-Item -ItemType Directory C:\\Donnees\nicacls C:\\Donnees /inheritance:d\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "powershell -NoProfile -Command \"Test-Path C:\\Donnees\"", "expect": "True" }
+      },
+      {
+        "title": "Donner la modification aux Utilisateurs",
+        "instructions": "Accordez le droit **Modifier** au groupe Utilisateurs (SID `S-1-5-32-545`), avec héritage sur les sous-dossiers et les fichiers :\n\n```powershell\nicacls C:\\Donnees /grant '*S-1-5-32-545:(OI)(CI)M'\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "icacls C:\\Donnees", "expect": "\\(OI\\)\\(CI\\)\\(M\\)" }
+      },
+      {
+        "title": "Planifier le nettoyage",
+        "instructions": "Créez la tâche `HC-Nettoyage`. Elle supprime chaque jour à 3 h les fichiers `.tmp` de plus de 7 jours :\n\n```powershell\n$cmd = 'Get-ChildItem C:\\Donnees -Recurse -Filter *.tmp | Where-Object LastWriteTime -lt (Get-Date).AddDays(-7) | Remove-Item -Force'\n$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument \"-NoProfile -Command $cmd\"\n$trigger = New-ScheduledTaskTrigger -Daily -At 3am\nRegister-ScheduledTask -TaskName 'HC-Nettoyage' -Action $action -Trigger $trigger -User 'SYSTEM' -RunLevel Highest\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "powershell -NoProfile -Command \"(Get-ScheduledTask -TaskName HC-Nettoyage).State\"", "expect": "Ready" }
+      },
+      {
+        "title": "Vérifier le service du Planificateur",
+        "instructions": "Le service `Schedule` doit être démarré et en démarrage automatique :\n\n```powershell\nGet-Service Schedule | Select-Object Status, StartType\n```",
+        "check": { "type": "ssh-command", "machine": "poste", "command": "powershell -NoProfile -Command \"(Get-Service Schedule).Status\"", "expect": "Running" }
+      }
+    ]
+  }
+}

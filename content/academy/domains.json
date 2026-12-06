@@ -1,0 +1,6 @@
+[
+  { "id": "windows-admin", "title": "Administration Windows", "description": "Comptes, services, stockage, PowerShell et sécurité d'un poste ou d'un serveur Windows.", "icon": "monitor" },
+  { "id": "windows-server-ad", "title": "Windows Server & Active Directory", "description": "Rôles Windows Server, domaines, utilisateurs, stratégies de groupe, DNS et DHCP.", "icon": "server" },
+  { "id": "networking", "title": "Réseaux", "description": "Modèles OSI et TCP/IP, adressage, sous-réseaux, VLAN, routage, services et sécurité.", "icon": "network" },
+  { "id": "docker", "title": "Docker & conteneurs", "description": "Conteneurs, images, volumes, réseaux, Docker Compose et bonnes pratiques de production.", "icon": "container" }
+]

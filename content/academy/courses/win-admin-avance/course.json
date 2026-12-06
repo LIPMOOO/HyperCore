@@ -1,0 +1,48 @@
+{
+  "id": "win-admin-avance",
+  "domain": "windows-admin",
+  "level": "advanced",
+  "title": "Automatiser et sécuriser Windows avec PowerShell",
+  "summary": "Écrire des scripts robustes, administrer à distance avec WinRM et durcir un système Windows.",
+  "durationMin": 130,
+  "tags": ["scripts", "WinRM", "remoting", "pare-feu", "Defender", "BitLocker"],
+  "chapters": [
+    { "id": "scripts", "title": "Des scripts robustes et réutilisables" },
+    { "id": "remoting", "title": "Administration à distance" },
+    { "id": "durcissement", "title": "Durcir un système Windows" }
+  ],
+  "resources": [
+    { "title": "about_Functions_Advanced", "url": "https://learn.microsoft.com/fr-fr/powershell/module/microsoft.powershell.core/about/about_functions_advanced" },
+    { "title": "Exécution de commandes à distance", "url": "https://learn.microsoft.com/fr-fr/powershell/scripting/learn/remoting/running-remote-commands" },
+    { "title": "Bases de référence de sécurité Windows", "url": "https://learn.microsoft.com/fr-fr/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines" },
+    { "title": "Pare-feu Windows : règles avec PowerShell", "url": "https://learn.microsoft.com/fr-fr/powershell/module/netsecurity/" }
+  ],
+  "lab": {
+    "title": "Durcissement de base d'un serveur",
+    "objectives": [
+      "Autoriser uniquement le ping et le RDP depuis le réseau local",
+      "Vérifier la protection en temps réel de Defender",
+      "Désactiver SMBv1"
+    ],
+    "machines": [
+      { "role": "serveur", "os": "windows-server", "minMemoryMB": 2048, "description": "Windows Server 2019 ou plus récent, avec OpenSSH Server." }
+    ],
+    "steps": [
+      {
+        "title": "Règle de pare-feu pour le ping",
+        "instructions": "Autorisez les requêtes d'écho ICMPv4, uniquement depuis le sous-réseau local :\n\n```powershell\nNew-NetFirewallRule -DisplayName 'HC-Ping-LAN' -Protocol ICMPv4 -IcmpType 8 -Direction Inbound -RemoteAddress LocalSubnet -Action Allow\n```",
+        "check": { "type": "ssh-command", "machine": "serveur", "command": "powershell -NoProfile -Command \"(Get-NetFirewallRule -DisplayName HC-Ping-LAN).Enabled\"", "expect": "True" }
+      },
+      {
+        "title": "Protection en temps réel",
+        "instructions": "Vérifiez que Microsoft Defender protège le système, et réactivez-le si besoin :\n\n```powershell\nGet-MpComputerStatus | Select-Object RealTimeProtectionEnabled, AntivirusSignatureLastUpdated\nSet-MpPreference -DisableRealtimeMonitoring $false\n```",
+        "check": { "type": "ssh-command", "machine": "serveur", "command": "powershell -NoProfile -Command \"(Get-MpComputerStatus).RealTimeProtectionEnabled\"", "expect": "True" }
+      },
+      {
+        "title": "Désactiver SMBv1",
+        "instructions": "SMBv1 est obsolète et vulnérable (WannaCry). Désactivez-le côté serveur :\n\n```powershell\nSet-SmbServerConfiguration -EnableSMB1Protocol $false -Force\n```",
+        "check": { "type": "ssh-command", "machine": "serveur", "command": "powershell -NoProfile -Command \"(Get-SmbServerConfiguration).EnableSMB1Protocol\"", "expect": "False" }
+      }
+    ]
+  }
+}
