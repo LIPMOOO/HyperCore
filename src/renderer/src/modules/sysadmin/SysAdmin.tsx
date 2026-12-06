@@ -5,7 +5,7 @@ import type { ModuleProps } from '../../lib/modules'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
 import { cx, timeAgo, uid } from '../../lib/util'
-import { attempt, useSession } from '../../stores/session'
+import { attempt, attemptOk, useSession } from '../../stores/session'
 import { useVms } from '../../stores/vms'
 import { Badge, Button, Callout, Empty, Field, IconButton, Modal, SearchInput, Spinner, Toggle } from '../../components/ui'
 import { TerminalView } from './TerminalView'
@@ -238,8 +238,8 @@ export default function SysAdmin({ tab, active }: ModuleProps) {
   }
 
   const openRdp = async (s: ServerEntry): Promise<void> => {
-    const ok = await attempt(() => api.servers.rdp(s.id, { fullscreen: false, width: 1600, height: 900 }), t('Bureau à distance'))
-    if (ok !== undefined) toast('info', t('Bureau à distance'), t('Connexion à {host} dans le client RDP Windows', { host: s.host }))
+    const ok = await attemptOk(() => api.servers.rdp(s.id, { fullscreen: false, width: 1600, height: 900 }), t('Bureau à distance'))
+    if (ok) toast('info', t('Bureau à distance'), t('Connexion à {host} dans le client RDP Windows', { host: s.host }))
   }
 
   const groups = useMemo(() => {

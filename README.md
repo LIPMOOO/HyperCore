@@ -113,7 +113,8 @@ Tout reste sur votre machine : pas de compte en ligne, pas de télémétrie.
 ### ⚙️ Outils & personnalisation
 - **Tableau de bord** à widgets : CPU, RAM, VM actives, état des VM, lecteur…
 - **Automatisations visuelles** : déclencheurs, conditions et actions reliés à la souris
-- Disques virtuels et **sauvegardes** planifiées
+- **Disques virtuels** de tous les hyperviseurs (créer, agrandir, cloner, compacter, repérer les disques orphelins)
+- **Sauvegardes** planifiées du profil, restauration en un clic et annulable
 - **6 thèmes**, couleur d'accent, effet verre, animations, taille du texte
 - **Espaces de travail** multiples, onglets détachables, plein écran
 - Interface en **français** et en **anglais**
@@ -299,7 +300,7 @@ Le workflow **Release** vérifie que le tag correspond à la version de `package
 - [x] Mises à jour automatiques sans perte de données, CI et installateur Windows
 - [x] Module Musique (bibliothèque, webradios, ambiances, grand visualiseur)
 - [x] Module Academy : 12 cours (4 domaines × 3 niveaux), 12 labs vérifiés par SSH, PDF, notes, révisions
-- [ ] Stockage & sauvegardes (disques virtuels, restauration)
+- [x] Stockage & sauvegardes : disques virtuels (créer, agrandir, cloner, compacter), sauvegardes planifiées, restauration annulable
 - [ ] Éditeur visuel d'automatisations (le moteur est déjà en place)
 - [ ] Traduction anglaise complète
 

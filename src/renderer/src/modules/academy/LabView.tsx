@@ -22,7 +22,7 @@ import { api } from '../../lib/api'
 import { useLang, useT } from '../../lib/i18n'
 import { cx, timeAgo } from '../../lib/util'
 import { useAcademy } from '../../stores/academy'
-import { attempt, useSession } from '../../stores/session'
+import { attempt, attemptOk, useSession } from '../../stores/session'
 import { Badge, Button, Callout, Empty, Meter, Spinner, Toggle } from '../../components/ui'
 import { Markdown } from './Markdown'
 import { useCourse, type Go } from './CourseView'
@@ -103,8 +103,8 @@ function LabSetup({ course, servers, go }: { course: Course; servers: ServerEntr
       const name = `hypercore-lab-${course.id}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}`
       for (const m of withVm) {
         const vmKey = servers.find((s) => s.id === bindings[m.role])!.vmKey!
-        const ok = await attempt(() => api.hv.snapshot(vmKey, 'take', name), t('Instantané impossible pour « {r} »', { r: m.role }))
-        if (ok === undefined) {
+        const ok = await attemptOk(() => api.hv.snapshot(vmKey, 'take', name), t('Instantané impossible pour « {r} »', { r: m.role }))
+        if (!ok) {
           setBusy(false)
           return
         }

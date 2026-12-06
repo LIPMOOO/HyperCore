@@ -598,6 +598,19 @@ export interface BackupInfo {
   sizeBytes: number
 }
 
+export interface BackupDestinationInfo {
+  /** Dossier où sont rangées les sauvegardes de ce profil */
+  root: string
+  reachable: boolean
+  freeBytes?: number
+  totalBytes?: number
+}
+
+export interface RestoreResult {
+  /** Le coffre-fort sauvegardé était chiffré avec un ancien mot de passe : le coffre actuel a été conservé. */
+  vaultKept: boolean
+}
+
 export type UpdateMode = 'auto' | 'notify' | 'manual'
 
 /** Préférences de mise à jour (communes à tous les profils de l'installation). */

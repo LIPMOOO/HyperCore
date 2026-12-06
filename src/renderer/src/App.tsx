@@ -67,9 +67,15 @@ export function App() {
     const offNotify = api.on.notify((n) => {
       if (!detachedTab) notify(n.level, n.title, n.message, n.source as never)
     })
+    // Le processus principal a déjà enregistré l'heure de sauvegarde : on met seulement l'état local à jour,
+    // pour que la prochaine sauvegarde des paramètres par l'interface ne l'écrase pas.
+    const offBackup = api.on.backupDone((b) =>
+      useSession.setState((st) => ({ settings: { ...st.settings, backup: { ...st.settings.backup, lastBackupAt: b.createdAt } } }))
+    )
     return () => {
       offLock()
       offNotify()
+      offBackup()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

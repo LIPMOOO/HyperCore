@@ -1,0 +1,212 @@
+.st-page .accent {
+  color: var(--accent);
+}
+
+.st-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.st-sum {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.st-sum.link {
+  cursor: pointer;
+}
+
+.st-sum.link:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.st-sum-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.14);
+  flex-shrink: 0;
+}
+
+.st-sum.warning .st-sum-icon {
+  color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.st-sum-value {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.st-table td {
+  vertical-align: middle;
+}
+
+.st-table tr.busy td {
+  opacity: 0.7;
+}
+
+.st-disk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 460px;
+}
+
+.st-disk-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.st-disk-name {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.st-format {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--hover);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.st-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.st-resize {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--hover);
+  font-size: 18px;
+}
+
+/* Sauvegardes */
+
+.st-hero {
+  --c: var(--success);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  background:
+    radial-gradient(500px 160px at 0% 0%, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%),
+    var(--panel);
+}
+
+.st-hero.stale,
+.st-hero.none {
+  --c: var(--warning);
+}
+
+.st-hero-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  flex-shrink: 0;
+}
+
+.st-hero-title {
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 2px;
+}
+
+.st-backup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.st-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.st-included {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.st-included li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+
+.st-included li::before {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.st-included li.yes::before {
+  content: '✓';
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+}
+
+.st-included li.no {
+  color: var(--text-dim);
+}
+
+.st-included li.no::before {
+  content: '–';
+  color: var(--text-faint);
+  background: var(--hover);
+}
+
+.st-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 10px;
+}
+
+@media (max-width: 1100px) {
+  .st-backup-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -3,7 +3,7 @@ import { createReadStream, promises as fs } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { Readable } from 'node:stream'
 import { mergeSettings } from '@shared/defaults'
-import type { IpcResult, NetDevice, NetLink, ServerEntry, Settings, Tab, UpdatePrefs } from '@shared/types'
+import type { BackupInfo, IpcResult, NetDevice, NetLink, RestoreResult, ServerEntry, Settings, Tab, UpdatePrefs } from '@shared/types'
 import { AcademyService } from './services/academy'
 import { BackupService } from './services/backup'
 import { HypervisorManager } from './services/hypervisors'
@@ -77,19 +77,35 @@ async function applySettings(s: Settings): Promise<void> {
   hv.configure(s)
   const net = await profiles.get<{ devices: NetDevice[]; links: NetLink[] }>('network', { devices: [], links: [] })
   monitor.configure(net.devices, s.network.monitorIntervalSec, s.network.monitoring)
-  backups.schedule(s.backup.enabled && Boolean(s.backup.destination), s.backup.intervalHours, () => void runAutoBackup())
+  backups.schedule(() => settings.backup, () => runBackup(true).then(() => undefined))
 }
 
-async function runAutoBackup(): Promise<void> {
+/** Sauvegarde le profil et mémorise l'heure (dans les paramètres et auprès de l'interface). */
+async function runBackup(auto: boolean): Promise<BackupInfo> {
   try {
-    await backups.create(settings.backup.destination, settings.backup.keep)
+    const info = await backups.create(settings.backup.destination, settings.backup.keep)
     const s = mergeSettings(await profiles.get<Partial<Settings>>('settings', {}))
-    s.backup.lastBackupAt = Date.now()
+    s.backup.lastBackupAt = info.createdAt
     await profiles.set('settings', s)
-    notify('success', 'Sauvegarde automatique', 'Le profil a été sauvegardé', 'backup')
+    broadcast('backup:done', info)
+    if (auto) notify('success', 'Sauvegarde automatique', 'Le profil a été sauvegardé', 'backup')
+    return info
   } catch (e) {
-    notify('error', 'Sauvegarde automatique', (e as Error).message, 'backup')
+    if (auto) {
+      // On repousse le prochain essai d'une heure pour ne pas réessayer toutes les 10 minutes.
+      settings = { ...settings, backup: { ...settings.backup, lastBackupAt: Date.now() - Math.max(0, settings.backup.intervalHours - 1) * 3600_000 } }
+      notify('error', 'Sauvegarde automatique', (e as Error).message, 'backup')
+    }
+    throw e
   }
+}
+
+/** Après une restauration, tout ce qui vit en mémoire est rechargé depuis le disque. */
+async function afterRestore(r: RestoreResult): Promise<RestoreResult> {
+  await applySettings(mergeSettings(await profiles.get<Partial<Settings>>('settings', {})))
+  await music.load()
+  academy.invalidate()
+  return r
 }
 
 profiles.on('login', async () => {
@@ -253,9 +269,20 @@ function registerIpc(): void {
     () => ({ version: app.getVersion(), platform: process.platform, electron: process.versions.electron, dataPath: dataDir, isPackaged: app.isPackaged }),
     { public: true }
   )
-  handle('backup:create', () => backups.create(settings.backup.destination, settings.backup.keep))
+  handle('backup:create', () => runBackup(false))
   handle('backup:list', () => backups.list(settings.backup.destination))
-  handle('backup:restore', (name: string) => backups.restore(settings.backup.destination, name))
+  handle('backup:remove', (name: string) => backups.remove(settings.backup.destination, name))
+  handle('backup:destination', (dest?: string) => backups.destinationInfo(dest ?? settings.backup.destination))
+  handle('backup:restore', async (name: string) => afterRestore(await backups.restore(settings.backup.destination, name)))
+  handle('backup:canUndo', () => backups.canUndoRestore())
+  handle('backup:undo', async () => afterRestore(await backups.undoRestore()))
+  handle('backup:open', async () => {
+    const info = await backups.destinationInfo(settings.backup.destination)
+    if (!info.reachable) throw new AppError('NOT_FOUND', 'Destination inaccessible')
+    await fs.mkdir(info.root, { recursive: true })
+    const err = await shell.openPath(info.root)
+    if (err) throw new AppError('OPEN', err)
+  })
   handle('update:state', () => updater.current(), { public: true })
   handle('update:check', () => updater.check(true), { public: true })
   handle('update:prefs', () => updater.getPrefs(), { public: true })
@@ -290,6 +317,8 @@ function registerIpc(): void {
 
   // Fenêtres
   const win = (e: IpcMainInvokeEvent): BrowserWindow | null => BrowserWindow.fromWebContents(e.sender)
+  // Le garde « will-navigate » bloque toute navigation lancée par la page, y compris location.reload().
+  ipcMain.on('window:reload', (e) => win(e)?.webContents.reload())
   ipcMain.on('window:minimize', (e) => win(e)?.minimize())
   ipcMain.on('window:maximize', (e) => {
     const w = win(e)

@@ -4,7 +4,7 @@ import type { ServerEntry, Snapshot, VmDetails, VmSummary } from '@shared/types'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
 import { formatMB, formatUptime, uid } from '../../lib/util'
-import { attempt, useSession } from '../../stores/session'
+import { attempt, attemptOk, useSession } from '../../stores/session'
 import { useVms } from '../../stores/vms'
 import { Badge, Button, Callout, IconButton, Meter, Segmented, Sparkline, Spinner } from '../../components/ui'
 import { ConfigureDialog } from './VmDialogs'
@@ -74,9 +74,9 @@ function Snapshots({ vm }: { vm: VmDetails }) {
   useEffect(load, [load])
   const op = async (kind: 'take' | 'restore' | 'delete', name: string): Promise<void> => {
     setBusy(true)
-    const ok = await attempt(() => api.hv.snapshot(vm.key, kind, name), t('Instantané'))
+    const ok = await attemptOk(() => api.hv.snapshot(vm.key, kind, name), t('Instantané'))
     setBusy(false)
-    if (ok !== undefined) toast('success', kind === 'take' ? t('Instantané créé') : kind === 'restore' ? t('Instantané restauré') : t('Instantané supprimé'), name)
+    if (ok) toast('success', kind === 'take' ? t('Instantané créé') : kind === 'restore' ? t('Instantané restauré') : t('Instantané supprimé'), name)
     load()
     void useVms.getState().refresh()
   }
@@ -183,9 +183,9 @@ export function VmDetail({ vmKey, onClose }: { vmKey: string; onClose?: () => vo
     const name = await prompt({ title: t('Cloner la machine'), label: t('Nom du clone'), value: `${vm.name} (clone)` })
     if (!name) return
     setBusy('clone')
-    const ok = await attempt(() => api.hv.clone(vm.key, name), t('Clonage impossible'))
+    const ok = await attemptOk(() => api.hv.clone(vm.key, name), t('Clonage impossible'))
     setBusy('')
-    if (ok !== undefined) notify('success', t('Clone créé'), name, 'vm')
+    if (ok) notify('success', t('Clone créé'), name, 'vm')
     void useVms.getState().refresh()
   }
 
@@ -212,9 +212,9 @@ export function VmDetail({ vmKey, onClose }: { vmKey: string; onClose?: () => vo
     )
     if (!ok) return
     setBusy('delete')
-    const res = await attempt(() => api.hv.remove(vm.key), t('Suppression impossible'))
+    const res = await attemptOk(() => api.hv.remove(vm.key), t('Suppression impossible'))
     setBusy('')
-    if (res !== undefined) {
+    if (res) {
       notify('warning', t('Machine supprimée'), vm.name, 'vm')
       void useVms.getState().refresh()
       onClose?.()

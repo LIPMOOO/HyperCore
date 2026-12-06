@@ -3,7 +3,7 @@ import { FolderOpen, Plus, Upload } from 'lucide-react'
 import type { HypervisorId, OsTypeOption, ProxmoxOptions, VmCreateSpec, VmDetails } from '@shared/types'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
-import { attempt, useSession } from '../../stores/session'
+import { attemptOk, useSession } from '../../stores/session'
 import { useVms } from '../../stores/vms'
 import { Button, Callout, Field, Modal, Spinner } from '../../components/ui'
 
@@ -236,7 +236,7 @@ export function ConfigureDialog({ vm, onClose, onDone }: { vm: VmDetails; onClos
   const running = vm.state === 'running' || vm.state === 'paused'
   const save = async (): Promise<void> => {
     setBusy(true)
-    const ok = await attempt(
+    const ok = await attemptOk(
       () =>
         api.hv.configure(vm.key, {
           name: name !== vm.name ? name : undefined,
@@ -247,7 +247,7 @@ export function ConfigureDialog({ vm, onClose, onDone }: { vm: VmDetails; onClos
       t('Configuration impossible')
     )
     setBusy(false)
-    if (ok !== undefined) {
+    if (ok) {
       useSession.getState().toast('success', t('Configuration enregistrée'), name)
       onDone()
       onClose()
@@ -298,9 +298,9 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   const run = async (): Promise<void> => {
     if (!src) return
     setBusy(true)
-    const ok = await attempt(() => api.hv.importVm(src.provider, src.sourceId, path, name || undefined), t('Import impossible'))
+    const ok = await attemptOk(() => api.hv.importVm(src.provider, src.sourceId, path, name || undefined), t('Import impossible'))
     setBusy(false)
-    if (ok !== undefined) {
+    if (ok) {
       useSession.getState().notify('success', t('Import terminé'), name || path, 'vm')
       void useVms.getState().refresh()
       onClose()

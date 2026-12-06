@@ -123,6 +123,11 @@ export class ProfileService extends EventEmitter {
     return this.requireSession().dir
   }
 
+  /** Clé de chiffrement de la session (vérification d'un coffre restauré). */
+  get sessionKey(): Buffer {
+    return this.requireSession().key
+  }
+
   async changePassword(oldPassword: string, newPassword: string): Promise<void> {
     const s = this.requireSession()
     if (newPassword.length < 4) throw new AppError('WEAK_PASSWORD', 'Mot de passe trop court (4 caractères minimum)')

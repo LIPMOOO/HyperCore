@@ -1,6 +1,7 @@
 import type {
   AcademyDomain,
   AppInfo,
+  BackupDestinationInfo,
   BackupInfo,
   Course,
   CourseMeta,
@@ -17,6 +18,7 @@ import type {
   Profile,
   ProviderStatus,
   ProxmoxOptions,
+  RestoreResult,
   RadioStation,
   ScanResult,
   ServerStatus,
@@ -139,7 +141,12 @@ export const api = {
   backup: {
     create: () => call<BackupInfo>('backup:create'),
     list: () => call<BackupInfo[]>('backup:list'),
-    restore: (name: string) => call<void>('backup:restore', name)
+    restore: (name: string) => call<RestoreResult>('backup:restore', name),
+    remove: (name: string) => call<void>('backup:remove', name),
+    destination: (dest?: string) => call<BackupDestinationInfo>('backup:destination', dest),
+    canUndo: () => call<number | null>('backup:canUndo'),
+    undo: () => call<RestoreResult>('backup:undo'),
+    open: () => call<void>('backup:open')
   },
   update: {
     state: () => call<UpdateState>('update:state'),
@@ -161,6 +168,7 @@ export const api = {
     showItem: (path: string) => call<void>('shell:showItem', path)
   },
   window: {
+    reload: () => window.hc.send('window:reload'),
     minimize: () => window.hc.send('window:minimize'),
     maximize: () => window.hc.send('window:maximize'),
     close: () => window.hc.send('window:close'),
@@ -176,7 +184,8 @@ export const api = {
     musicScan: (cb: (p: LibraryScanProgress) => void) => window.hc.on('music:scan', cb),
     updateState: (cb: (s: UpdateState) => void) => window.hc.on('update:state', cb),
     windowState: (cb: (s: { maximized: boolean; fullscreen: boolean }) => void) => window.hc.on('window:state', cb),
-    locked: (cb: () => void) => window.hc.on('auth:locked', cb)
+    locked: (cb: () => void) => window.hc.on('auth:locked', cb),
+    backupDone: (cb: (b: BackupInfo) => void) => window.hc.on('backup:done', cb)
   }
 }
 

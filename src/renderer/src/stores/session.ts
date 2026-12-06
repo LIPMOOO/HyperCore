@@ -264,7 +264,20 @@ export const useSession = create<SessionState>((set, get) => ({
 export const useActiveWorkspace = (): Workspace | undefined =>
   useSession((s) => s.workspaces.find((w) => w.id === s.activeWorkspaceId))
 
-/** Exécute une opération en affichant une notification d'erreur discrète en cas d'échec. */
+/** Variante pour les opérations sans valeur de retour : vrai si elle a réussi.
+ *  (Avec `attempt`, une opération réussie qui ne renvoie rien donne aussi `undefined`.) */
+export async function attemptOk(fn: () => Promise<unknown>, errorTitle: string): Promise<boolean> {
+  try {
+    await fn()
+    return true
+  } catch (e) {
+    useSession.getState().toast('error', errorTitle, (e as Error).message)
+    return false
+  }
+}
+
+/** Exécute une opération en affichant une notification d'erreur discrète en cas d'échec.
+ *  Le résultat vaut `undefined` en cas d'échec : pour une opération qui ne renvoie rien, utilisez `attemptOk`. */
 export async function attempt<T>(fn: () => Promise<T>, errorTitle: string): Promise<T | undefined> {
   try {
     return await fn()

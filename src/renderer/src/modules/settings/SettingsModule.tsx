@@ -23,7 +23,7 @@ import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
 import type { ModuleProps } from '../../lib/modules'
 import { cx, uid } from '../../lib/util'
-import { attempt, useSession } from '../../stores/session'
+import { attempt, attemptOk, useSession } from '../../stores/session'
 import { Badge, Button, Callout, Field, IconButton, Modal, Segmented, Spinner, Toggle } from '../../components/ui'
 import { UpdatePanel } from '../../components/Updates'
 import './settings.css'
@@ -443,9 +443,9 @@ function Security() {
             loading={busy}
             onClick={async () => {
               setBusy(true)
-              const ok = await attempt(() => api.auth.changePassword(pw.old, pw.next), t('Changement impossible'))
+              const ok = await attemptOk(() => api.auth.changePassword(pw.old, pw.next), t('Changement impossible'))
               setBusy(false)
-              if (ok !== undefined) {
+              if (ok) {
                 setPw({ old: '', next: '', confirm: '' })
                 toast('success', t('Mot de passe modifié'))
               }

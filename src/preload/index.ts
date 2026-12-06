@@ -1,8 +1,8 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 
 const INVOKE_PREFIXES = ['auth:', 'store:', 'vault:', 'hv:', 'ssh:', 'servers:', 'net:', 'music:', 'academy:', 'system:', 'backup:', 'update:', 'dialog:', 'shell:']
-const EVENTS = new Set(['ssh:data', 'ssh:closed', 'net:status', 'net:scanProgress', 'notify', 'music:scan', 'update:state', 'window:state', 'auth:locked'])
-const SENDS = new Set(['window:minimize', 'window:maximize', 'window:close', 'window:fullscreen', 'window:detach'])
+const EVENTS = new Set(['backup:done', 'ssh:data', 'ssh:closed', 'net:status', 'net:scanProgress', 'notify', 'music:scan', 'update:state', 'window:state', 'auth:locked'])
+const SENDS = new Set(['window:reload', 'window:minimize', 'window:maximize', 'window:close', 'window:fullscreen', 'window:detach'])
 
 const bridge = {
   invoke(channel: string, ...args: unknown[]): Promise<unknown> {
