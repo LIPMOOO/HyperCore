@@ -24,7 +24,7 @@ function remarkCallouts() {
         first.value = (first.value ?? '').slice(m[0].length)
         if (!first.value && para?.children) para.children.shift()
         if (para?.children && !para.children.length) node.children?.shift()
-        node.data = { hProperties: { 'data-callout': m[1].toLowerCase() } }
+        node.data = { hProperties: { dataCallout: m[1].toLowerCase() } }
       }
     }
     node.children?.forEach(walk)

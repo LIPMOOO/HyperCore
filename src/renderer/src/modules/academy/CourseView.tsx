@@ -86,7 +86,7 @@ export function CourseView({ id, chapter, go }: { id: string; chapter?: string; 
             <Icon size={14} /> {domain?.title ?? course.domain}
           </div>
           <div className="ac-toc-title">{course.title}</div>
-          <Meter value={pct} />
+          <Meter progress value={pct} />
           <div className="small faint">{t('{p} % terminé', { p: pct })}</div>
         </div>
         <nav className="ac-toc-list">

@@ -1815,3 +1815,17 @@
     position: static;
   }
 }
+
+.ac-lab-card h3 {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  color: var(--text);
+  align-items: flex-start;
+}
+
+.ac-lab-card h3 svg {
+  color: var(--accent);
+  margin-top: 2px;
+  flex-shrink: 0;
+}

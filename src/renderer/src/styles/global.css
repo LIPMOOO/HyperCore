@@ -995,6 +995,10 @@ a {
   background: var(--danger);
 }
 
+.meter.done > div {
+  background: var(--success);
+}
+
 .empty {
   display: flex;
   flex-direction: column;

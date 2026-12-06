@@ -151,7 +151,7 @@ function AcademyHome({ go, nav }: { go: Go; nav: (v: View) => void }) {
                     <strong className="grow ellipsis">{c.title}</strong>
                   </div>
                   <div className="small dim ellipsis">{next ? next.title : t('Présentation')}</div>
-                  <Meter value={percent(c, p)} />
+                  <Meter progress value={percent(c, p)} />
                 </button>
               )
             })}

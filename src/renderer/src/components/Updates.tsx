@@ -145,7 +145,7 @@ export function UpdatePanel() {
 
       {state.status === 'downloading' && (
         <div className="col" style={{ gap: 6 }}>
-          <Meter value={state.progress ?? 0} />
+          <Meter progress value={state.progress ?? 0} />
           <div className="small dim">
             {state.progress ?? 0} %{state.speed ? ` · ${formatBytes(state.speed)}/s` : ''}
           </div>

@@ -85,7 +85,7 @@ export function Flashcards() {
                 <div className="small faint">
                   {t('{n} fiches', { n: d.total })} · {t('{n} maîtrisées', { n: d.mastered })}
                 </div>
-                <Meter value={d.mastered} max={d.total} />
+                <Meter progress value={d.mastered} max={d.total} />
                 <Button
                   size="sm"
                   variant={d.due ? 'primary' : 'ghost'}
@@ -204,7 +204,7 @@ function Review({ deck, onExit }: { deck: string; onExit: () => void }) {
           {Math.min(doneCount + 1, total)} / {total}
         </span>
       </div>
-      <Meter value={doneCount} max={total || 1} />
+      <Meter progress value={doneCount} max={total || 1} />
 
       {!card ? (
         <div className="ac-review-done">

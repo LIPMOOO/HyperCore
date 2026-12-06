@@ -388,7 +388,7 @@ function LabRun({ course, session, servers }: { course: Course; session: LabSess
             <span className="ac-big">{done}</span>
             <span className="faint">/ {lab.steps.length} {t('étapes')}</span>
           </div>
-          <Meter value={done} max={lab.steps.length} />
+          <Meter progress value={done} max={lab.steps.length} />
           <div className="small faint" style={{ marginTop: 8 }}>
             {t('Commencé {when}', { when: timeAgo(session.startedAt, lang) })}
           </div>

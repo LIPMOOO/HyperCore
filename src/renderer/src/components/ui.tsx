@@ -65,10 +65,13 @@ export function Badge({ tone, children }: { tone?: 'accent' | 'success' | 'warni
   return <span className={cx('badge', tone)}>{children}</span>
 }
 
-export function Meter({ value, max = 100 }: { value: number; max?: number }) {
+/** Jauge. Par défaut c'est une jauge d'occupation (orange puis rouge quand elle se remplit) ;
+ *  avec `progress`, c'est une barre de progression (verte une fois terminée). */
+export function Meter({ value, max = 100, progress }: { value: number; max?: number; progress?: boolean }) {
   const p = Math.max(0, Math.min(100, (value / (max || 1)) * 100))
+  const tone = progress ? p >= 100 && 'done' : p > 90 ? 'crit' : p > 75 && 'warn'
   return (
-    <div className={cx('meter', p > 90 ? 'crit' : p > 75 && 'warn')}>
+    <div className={cx('meter', tone)}>
       <div style={{ width: `${p}%` }} />
     </div>
   )

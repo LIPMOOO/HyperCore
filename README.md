@@ -102,9 +102,10 @@ Tout reste sur votre machine : pas de compte en ligne, pas de télémétrie.
 ### 🎓 Academy
 - 4 domaines : **Administration Windows**, **Windows Server & AD**, **Réseaux**, **Docker & conteneurs**
 - 3 niveaux : débutant, intermédiaire, avancé
-- Cours au style documentation, exercices et ressources en ligne
-- **Labs sur vos propres VM** : objectifs, machines requises, étapes guidées, vérifications automatiques par SSH, avertissement avant toute modification
-- Import de PDF, notes et cartes de révision stockées localement
+- **12 cours, 36 chapitres** au style documentation : encadrés, exercices avec solution masquée, code coloré et ressources officielles
+- **12 labs sur vos propres VM** : machines requises, étapes guidées, vérification automatique de chaque étape par SSH, instantané de la VM avant de commencer et retour à l'état initial en un clic
+- **Bibliothèque PDF** avec lecteur intégré (zoom, recherche), notes par chapitre ou par document
+- **Fiches de révision** à répétition espacée (système de Leitner)
 
 </td>
 <td valign="top">
@@ -296,8 +297,8 @@ Le workflow **Release** vérifie que le tag correspond à la version de `package
 - [x] Supervision réseau : carte, découverte, alertes, outils de diagnostic
 - [x] Paramètres complets
 - [x] Mises à jour automatiques sans perte de données, CI et installateur Windows
-- [ ] Module Musique (bibliothèque, webradios, ambiances, grand visualiseur)
-- [ ] Module Academy et ses cours (4 domaines × 3 niveaux, labs)
+- [x] Module Musique (bibliothèque, webradios, ambiances, grand visualiseur)
+- [x] Module Academy : 12 cours (4 domaines × 3 niveaux), 12 labs vérifiés par SSH, PDF, notes, révisions
 - [ ] Stockage & sauvegardes (disques virtuels, restauration)
 - [ ] Éditeur visuel d'automatisations (le moteur est déjà en place)
 - [ ] Traduction anglaise complète
